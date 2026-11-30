@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <polygon points="256.00,20.00 327.94,82.31 422.88,89.12 429.69,184.06 492.00,256.00 429.69,327.94 422.88,422.88 327.94,429.69 256.00,492.00 184.06,429.69 89.12,422.88 82.31,327.94 20.00,256.00 82.31,184.06 89.12,89.12 184.06,82.31" fill="none" stroke="#D6B060" stroke-width="7"/>
+  <polygon points="256.00,44.00 320.29,100.79 405.91,106.09 411.21,191.71 468.00,256.00 411.21,320.29 405.91,405.91 320.29,411.21 256.00,468.00 191.71,411.21 106.09,405.91 100.79,320.29 44.00,256.00 100.79,191.71 106.09,106.09 191.71,100.79" fill="none" stroke="#D6B060" stroke-width="2.5" opacity="0.7"/>
+  <g transform="translate(256 264) scale(3.1) translate(-50 -54)">
+    
+    <path d="M50 60 C50 72 49 82 50 94" stroke="#B8892E" stroke-width="2.7" stroke-linecap="round" fill="none"/>
+    <path d="M49.5 84 C40 80 31 72 29 60 C39 63 46 71 49.5 84 Z" fill="#1F8A88" stroke="#B8892E" stroke-width="1.62"/>
+    <path d="M50.5 78 C58 74 65 67 69 57 C61 59 54 66 50.5 78 Z" fill="#1F8A88" stroke="#B8892E" stroke-width="1.62"/>
+    <path d="M50 60 C36 56 27 44 29 24 C38 31 45 42 50 60 Z" fill="#8E1B2C" stroke="#B8892E" stroke-width="1.8"/>
+    <path d="M50 60 C64 56 73 44 71 24 C62 31 55 42 50 60 Z" fill="#8E1B2C" stroke="#B8892E" stroke-width="1.8"/>
+    <path d="M50 14 C59 25 61 41 50 60 C39 41 41 25 50 14 Z" fill="#8E1B2C" stroke="#B8892E" stroke-width="1.9800000000000002"/>
+    <path d="M50 22 C54 31 55 41 50 52" stroke="#B8892E" stroke-width="1.26" stroke-linecap="round" fill="none" opacity="0.85"/>
+  
+  </g>
+</svg>
