@@ -1,0 +1,20 @@
+{$MATRIX_DOMAIN} {
+	# Automatiskt HTTPS-certifikat (Let's Encrypt)
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		-Server
+	}
+
+	# Logga inga IP-adresser eller förfrågningar
+	log {
+		output discard
+	}
+
+	reverse_proxy /_matrix/* synapse:8008
+	reverse_proxy /_synapse/client/* synapse:8008
+	reverse_proxy /_synapse/admin/* synapse:8008
+
+	respond / "ROS" 200
+}
