@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <polygon points="512.00,212.00 603.08,292.12 724.13,299.87 731.88,420.92 812.00,512.00 731.88,603.08 724.13,724.13 603.08,731.88 512.00,812.00 420.92,731.88 299.87,724.13 292.12,603.08 212.00,512.00 292.12,420.92 299.87,299.87 420.92,292.12" fill="#F5EEDF" stroke="#D6B060" stroke-width="12"/>
+  <g transform="translate(512 526) scale(4.2) translate(-50 -54)">
+    
+    <path d="M50 60 C50 72 49 82 50 94" stroke="#B8892E" stroke-width="2.7" stroke-linecap="round" fill="none"/>
+    <path d="M49.5 84 C40 80 31 72 29 60 C39 63 46 71 49.5 84 Z" fill="#1F8A88" stroke="#B8892E" stroke-width="1.62"/>
+    <path d="M50.5 78 C58 74 65 67 69 57 C61 59 54 66 50.5 78 Z" fill="#1F8A88" stroke="#B8892E" stroke-width="1.62"/>
+    <path d="M50 60 C36 56 27 44 29 24 C38 31 45 42 50 60 Z" fill="#8E1B2C" stroke="#B8892E" stroke-width="1.8"/>
+    <path d="M50 60 C64 56 73 44 71 24 C62 31 55 42 50 60 Z" fill="#8E1B2C" stroke="#B8892E" stroke-width="1.8"/>
+    <path d="M50 14 C59 25 61 41 50 60 C39 41 41 25 50 14 Z" fill="#8E1B2C" stroke="#B8892E" stroke-width="1.9800000000000002"/>
+    <path d="M50 22 C54 31 55 41 50 52" stroke="#B8892E" stroke-width="1.26" stroke-linecap="round" fill="none" opacity="0.85"/>
+  
+  </g>
+</svg>

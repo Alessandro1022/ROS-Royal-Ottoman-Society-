@@ -1,0 +1,10 @@
+# Supabase CLI-konfiguration (används vid `supabase functions deploy`).
+project_id = "royal-ottoman-society"
+
+[functions.push]
+# Anropas av en Database Webhook och skyddas med headern x-webhook-secret.
+verify_jwt = false
+
+[functions.delete-account]
+# Kräver att användaren är inloggad.
+verify_jwt = true
