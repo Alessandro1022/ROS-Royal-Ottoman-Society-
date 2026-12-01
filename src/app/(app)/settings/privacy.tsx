@@ -1,6 +1,5 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert } from 'react-native';
 
 import { updateMyProfile } from '@/api/profiles';
 import { MemberRow } from '@/components/members/MemberRow';
@@ -9,6 +8,7 @@ import { ListRow } from '@/components/ui/ListRow';
 import { Screen } from '@/components/ui/Screen';
 import { Section } from '@/components/ui/Section';
 import { useBlocks } from '@/hooks/useBlocks';
+import { confirmAction } from '@/lib/dialogs';
 import { errorKey } from '@/lib/errors';
 import { useAuth, useMe } from '@/providers/AuthProvider';
 import { useI18n } from '@/providers/I18nProvider';
@@ -37,13 +37,13 @@ export default function PrivacyScreen() {
 
   const confirmUnblock = (entry: BlockedUser) => {
     const name = entry.profile?.display_name ?? '';
-    Alert.alert(t('common.unblock'), t('members.unblockConfirm', { name }), [
-      { text: t('common.cancel'), style: 'cancel' },
-      {
-        text: t('common.unblock'),
-        onPress: () => blocks.unblock.mutate(entry.blocked_id, { onError: (error) => toast.show(t(errorKey(error)), 'error') }),
-      },
-    ]);
+    confirmAction({
+      title: t('common.unblock'),
+      message: t('members.unblockConfirm', { name }),
+      cancelLabel: t('common.cancel'),
+      confirmLabel: t('common.unblock'),
+      onConfirm: () => blocks.unblock.mutate(entry.blocked_id, { onError: (error) => toast.show(t(errorKey(error)), 'error') }),
+    });
   };
 
   return (

@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { Alert, FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 
 import { updateMembershipFlags, leaveConversation } from '@/api/conversations';
 import { ChatListItem, conversationTitle } from '@/components/chat/ChatListItem';
@@ -10,6 +10,7 @@ import { Sheet, SheetAction } from '@/components/ui/Sheet';
 import { EmptyState, ErrorView, LoadingView } from '@/components/ui/States';
 import { TextField } from '@/components/ui/TextField';
 import { useInbox } from '@/hooks/useInbox';
+import { confirmAction } from '@/lib/dialogs';
 import { errorKey } from '@/lib/errors';
 import { patchInboxItem } from '@/lib/messageCache';
 import { queryKeys, queryClient } from '@/lib/queryClient';
@@ -143,10 +144,14 @@ export default function ChatsScreen() {
                   const item = selected;
                   setSelected(null);
                   afterSheetClose(() =>
-                    Alert.alert(t('conversation.delete'), t('conversation.deleteConfirm'), [
-                      { text: t('common.cancel'), style: 'cancel' },
-                      { text: t('common.delete'), style: 'destructive', onPress: () => void remove(item) },
-                    ]),
+                    confirmAction({
+                      title: t('conversation.delete'),
+                      message: t('conversation.deleteConfirm'),
+                      cancelLabel: t('common.cancel'),
+                      confirmLabel: t('common.delete'),
+                      destructive: true,
+                      onConfirm: () => void remove(item),
+                    }),
                   );
                 }}
               />

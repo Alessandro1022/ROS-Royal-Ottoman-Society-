@@ -7,6 +7,7 @@ import { AppText } from '@/components/ui/AppText';
 import { IconButton } from '@/components/ui/IconButton';
 import { useKeyboardVisible } from '@/hooks/useKeyboardVisible';
 import { haptics } from '@/lib/haptics';
+import { enterToSubmit } from '@/lib/web';
 import { useI18n } from '@/providers/I18nProvider';
 import { useTheme } from '@/providers/ThemeProvider';
 import { fontAssets, spacing } from '@/theme';
@@ -50,6 +51,13 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
 
   const canSend = text.trim().length > 0;
   const bottomPadding = keyboardVisible ? spacing.sm : Math.max(insets.bottom, spacing.sm);
+
+  const submit = () => {
+    if (!canSend) return;
+    haptics.tap();
+    onSend(text);
+    setText('');
+  };
 
   if (disabled) {
     return (
@@ -100,6 +108,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
             cursorColor={colors.primary}
             multiline
             maxLength={LIMITS.message}
+            onKeyPress={enterToSubmit(submit)}
             style={[styles.input, { color: colors.text }]}
             accessibilityLabel={t('chat.placeholder')}
           />
@@ -108,12 +117,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
           disabled={!canSend}
           accessibilityRole="button"
           accessibilityLabel={t('chat.send')}
-          onPress={() => {
-            if (!canSend) return;
-            haptics.tap();
-            onSend(text);
-            setText('');
-          }}
+          onPress={submit}
           style={({ pressed }) => [
             styles.send,
             {

@@ -34,3 +34,20 @@ render('android-icon-monochrome.png', monochromeSvg(1024, 4.2), 1024);
 render('splash-icon.png', splashSvg(), 1024);
 render('notification-icon.png', monochromeSvg(96, 4.8), 96);
 render('favicon.png', appIconSvg(), 48);
+
+// Webbversionen: ikoner för hemskärmen (PWA) och en skarp favicon.
+// Allt i public/ kopieras till dist/ när webben byggs.
+const webIcons = path.join(root, 'public', 'icons');
+fs.mkdirSync(webIcons, { recursive: true });
+
+function renderWeb(name, svg, width) {
+  const png = new Resvg(svg, { fitTo: { mode: 'width', value: width } }).render().asPng();
+  fs.writeFileSync(path.join(webIcons, name), png);
+  console.log(`✓ public/icons/${name} (${width}px)`);
+}
+
+renderWeb('icon-192.png', appIconSvg(), 192);
+renderWeb('icon-512.png', appIconSvg(), 512);
+renderWeb('apple-touch-icon.png', appIconSvg(), 180);
+fs.writeFileSync(path.join(webIcons, 'icon.svg'), appIconSvg());
+console.log('✓ public/icons/icon.svg');

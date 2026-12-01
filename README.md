@@ -98,12 +98,29 @@ npm run submit:android
 
 Läs [docs/APP_STORE.md](docs/APP_STORE.md) innan du skickar in. Där finns det Apple och Google brukar kräva av appar med chatt och inlägg.
 
+### 7. Webbversionen på Vercel
+
+Samma app fungerar i webbläsaren, både på dator och mobil. Repot innehåller `vercel.json`, så Vercel vet hur appen byggs.
+
+1. Importera repot i Vercel. Låt **Root Directory** vara tom och ändra inga bygginställningar.
+2. Gå till **Settings → Environment Variables** och lägg in `EXPO_PUBLIC_SUPABASE_URL` och `EXPO_PUBLIC_SUPABASE_ANON_KEY` med samma värden som i `.env`.
+3. Gå till **Deployments**, öppna menyn (⋯) på den senaste deployen och välj **Redeploy**. Nycklarna byggs in när appen byggs, så de syns först efter en ny deploy.
+
+Skillnader mot mobilappen:
+
+- Push-notiser finns bara i mobilappen. I webbläsaren kommer nya meddelanden direkt så länge fliken är öppen.
+- Högerklick på ett meddelande eller en chatt öppnar samma meny som ett långt tryck. Enter skickar och Shift+Enter ger en ny rad.
+- Sidan ska inte synas i sökmotorer (`robots.txt` och `noindex`). Den kan inte heller bäddas in på andra sajter.
+- Om Supabase får en egen domän måste den läggas till i `Content-Security-Policy` i `vercel.json`.
+
 ## Kommandon
 
 | Kommando | Vad det gör |
 | --- | --- |
 | `npx expo start --go` | Startar i Expo Go |
 | `npm start` | Startar för en utvecklingsbuild |
+| `npm run web` | Startar webbversionen lokalt |
+| `npm run build:web` | Bygger webbversionen till `dist/` (det Vercel kör) |
 | `npm run typecheck` | TypeScript-kontroll |
 | `npm run db:sql` | Bygger om `supabase/setup.sql` från migrationerna |
 | `npm run db:test` | Kör databastesterna (100+ kontroller av säkerhetsreglerna mot en lokal Postgres) |

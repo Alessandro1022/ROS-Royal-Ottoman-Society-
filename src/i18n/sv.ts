@@ -1,8 +1,9 @@
-// Svenska – grundspråk. Alla andra språk måste ha exakt samma nycklar.
-export const sv = {
+import type { TranslationKey } from './en';
+
+export const sv: Record<TranslationKey, string> = {
   'app.name': 'Royal Ottoman Society',
   'app.short': 'ROS',
-  'app.tagline': 'En salong för vänner av det osmanska arvet',
+  'app.tagline': 'Ett hem för alla som älskar osmansk historia och kultur',
 
   'common.cancel': 'Avbryt',
   'common.save': 'Spara',
@@ -37,6 +38,7 @@ export const sv = {
 
   'config.missingTitle': 'Konfiguration saknas',
   'config.missingBody': 'Lägg in EXPO_PUBLIC_SUPABASE_URL och EXPO_PUBLIC_SUPABASE_ANON_KEY i filen .env och starta om Expo.',
+  'config.missingBodyWeb': 'Lägg in EXPO_PUBLIC_SUPABASE_URL och EXPO_PUBLIC_SUPABASE_ANON_KEY under Settings → Environment Variables i Vercel och gör en ny deploy.',
 
   'auth.signIn': 'Logga in',
   'auth.signUp': 'Bli medlem',
@@ -50,7 +52,7 @@ export const sv = {
   'auth.forgotPassword': 'Glömt lösenordet?',
   'auth.haveAccount': 'Har du redan ett konto? Logga in',
   'auth.noAccount': 'Ny här? Bli medlem',
-  'auth.welcomeTitle': 'Välkommen till salongen',
+  'auth.welcomeTitle': 'Välkommen till sällskapet',
   'auth.welcomeBody': 'Chatta, dela och samtala med andra som älskar osmansk historia, konst och kultur.',
   'auth.signInTitle': 'Välkommen tillbaka',
   'auth.signInBody': 'Logga in för att fortsätta samtalen.',
@@ -196,7 +198,7 @@ export const sv = {
   'feed.title': 'Kahvehane',
   'feed.subtitle': 'Samtal, fynd och berättelser',
   'feed.compose': 'Nytt inlägg',
-  'feed.placeholder': 'Vad vill du dela med salongen?',
+  'feed.placeholder': 'Vad vill du dela?',
   'feed.publish': 'Publicera',
   'feed.addImage': 'Lägg till bild',
   'feed.removeImage': 'Ta bort bild',
@@ -251,6 +253,7 @@ export const sv = {
   'settings.pushPreviews': 'Visa meddelandetext i notiser',
   'settings.pushUnavailable': 'Push-notiser kräver en riktig telefon och en utvecklings- eller App Store-version av appen.',
   'settings.pushDenied': 'Notiser är avstängda för appen. Slå på dem i telefonens inställningar.',
+  'settings.pushWeb': 'Push-notiser finns i mobilappen. I webbläsaren dyker nya meddelanden upp direkt så länge fliken är öppen.',
   'settings.account': 'Konto',
   'settings.changePassword': 'Byt lösenord',
   'settings.passwordChanged': 'Lösenordet är bytt',
@@ -330,6 +333,4 @@ export const sv = {
 
   'notFound.title': 'Sidan finns inte',
   'notFound.link': 'Till startsidan',
-} as const;
-
-export type TranslationKey = keyof typeof sv;
+};

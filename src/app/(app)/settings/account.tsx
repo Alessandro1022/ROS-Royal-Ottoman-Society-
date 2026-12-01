@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Alert } from 'react-native';
 
 import { changePassword, deleteMyAccount } from '@/api/auth';
 import { Button } from '@/components/ui/Button';
@@ -7,6 +6,7 @@ import { ListRow } from '@/components/ui/ListRow';
 import { Screen } from '@/components/ui/Screen';
 import { Section } from '@/components/ui/Section';
 import { TextField } from '@/components/ui/TextField';
+import { confirmAction } from '@/lib/dialogs';
 import { errorKey } from '@/lib/errors';
 import { useAuth } from '@/providers/AuthProvider';
 import { useI18n } from '@/providers/I18nProvider';
@@ -50,19 +50,23 @@ export default function AccountScreen() {
     }
   };
 
+  // Två steg, så att ingen raderar sitt konto av misstag.
   const confirmDelete = () =>
-    Alert.alert(t('settings.deleteAccount'), t('settings.deleteAccountConfirm'), [
-      { text: t('common.cancel'), style: 'cancel' },
-      {
-        text: t('common.next'),
-        style: 'destructive',
-        onPress: () =>
-          Alert.alert(t('settings.deleteAccountFinal'), undefined, [
-            { text: t('common.cancel'), style: 'cancel' },
-            { text: t('settings.deleteAccount'), style: 'destructive', onPress: () => void performDelete() },
-          ]),
-      },
-    ]);
+    confirmAction({
+      title: t('settings.deleteAccount'),
+      message: t('settings.deleteAccountConfirm'),
+      cancelLabel: t('common.cancel'),
+      confirmLabel: t('common.next'),
+      destructive: true,
+      onConfirm: () =>
+        confirmAction({
+          title: t('settings.deleteAccountFinal'),
+          cancelLabel: t('common.cancel'),
+          confirmLabel: t('settings.deleteAccount'),
+          destructive: true,
+          onConfirm: () => void performDelete(),
+        }),
+    });
 
   return (
     <Screen scroll>

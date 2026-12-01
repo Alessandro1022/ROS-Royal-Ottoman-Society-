@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, RefreshControl, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 
 import { PostCard } from '@/components/feed/PostCard';
 import { OrnamentDivider } from '@/components/ottoman/OrnamentDivider';
@@ -8,6 +8,7 @@ import { AppText } from '@/components/ui/AppText';
 import { Sheet, SheetAction } from '@/components/ui/Sheet';
 import { EmptyState, ErrorView, LoadingView } from '@/components/ui/States';
 import { useFeed, usePostActions } from '@/hooks/useFeed';
+import { confirmAction } from '@/lib/dialogs';
 import { useAuth, useMe } from '@/providers/AuthProvider';
 import { useI18n } from '@/providers/I18nProvider';
 import { useTheme } from '@/providers/ThemeProvider';
@@ -42,10 +43,13 @@ export default function KahvehaneScreen() {
   const confirmDelete = (post: FeedPost) => {
     setSelected(null);
     afterSheetClose(() =>
-      Alert.alert(t('feed.deletePostConfirm'), undefined, [
-        { text: t('common.cancel'), style: 'cancel' },
-        { text: t('common.delete'), style: 'destructive', onPress: () => void remove(post) },
-      ]),
+      confirmAction({
+        title: t('feed.deletePostConfirm'),
+        cancelLabel: t('common.cancel'),
+        confirmLabel: t('common.delete'),
+        destructive: true,
+        onConfirm: () => void remove(post),
+      }),
     );
   };
 

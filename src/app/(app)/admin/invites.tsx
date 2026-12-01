@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import * as Clipboard from 'expo-clipboard';
 import { useState } from 'react';
-import { Alert, Share, StyleSheet, View } from 'react-native';
+import { Platform, Share, StyleSheet, View } from 'react-native';
 
 import { createInviteCode, fetchInviteCodes, revokeInviteCode } from '@/api/admin';
 import { AppText } from '@/components/ui/AppText';
@@ -11,6 +11,7 @@ import { Card } from '@/components/ui/Card';
 import { Screen } from '@/components/ui/Screen';
 import { LoadingView } from '@/components/ui/States';
 import { TextField } from '@/components/ui/TextField';
+import { confirmAction } from '@/lib/dialogs';
 import { errorKey } from '@/lib/errors';
 import { queryKeys } from '@/lib/queryClient';
 import { useI18n } from '@/providers/I18nProvider';
@@ -41,8 +42,15 @@ export default function InvitesScreen() {
   const invites = useQuery({ queryKey: queryKeys.adminInvites, queryFn: fetchInviteCodes });
 
   const share = async (code: string) => {
+    const message = t('admin.shareInvite', { code });
+    if (Platform.OS === 'web') {
+      // Webbläsare saknar ofta en delningsmeny, så inbjudan kopieras i stället.
+      const copied = await Clipboard.setStringAsync(message).catch(() => false);
+      toast.show(copied ? t('common.copied') : code, copied ? 'success' : 'info');
+      return;
+    }
     await Clipboard.setStringAsync(code);
-    await Share.share({ message: t('admin.shareInvite', { code }) }).catch(() => undefined);
+    await Share.share({ message }).catch(() => undefined);
   };
 
   const create = async () => {
@@ -62,21 +70,21 @@ export default function InvitesScreen() {
   };
 
   const revoke = (invite: InviteCode) =>
-    Alert.alert(t('admin.revoke'), invite.code, [
-      { text: t('common.cancel'), style: 'cancel' },
-      {
-        text: t('admin.revoke'),
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await revokeInviteCode(invite.code);
-            await queryClient.invalidateQueries({ queryKey: queryKeys.adminInvites });
-          } catch (error) {
-            toast.show(t(errorKey(error)), 'error');
-          }
-        },
+    confirmAction({
+      title: t('admin.revoke'),
+      message: invite.code,
+      cancelLabel: t('common.cancel'),
+      confirmLabel: t('admin.revoke'),
+      destructive: true,
+      onConfirm: async () => {
+        try {
+          await revokeInviteCode(invite.code);
+          await queryClient.invalidateQueries({ queryKey: queryKeys.adminInvites });
+        } catch (error) {
+          toast.show(t(errorKey(error)), 'error');
+        }
       },
-    ]);
+    });
 
   return (
     <Screen scroll>

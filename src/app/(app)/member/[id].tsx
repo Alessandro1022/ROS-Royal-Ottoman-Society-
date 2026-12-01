@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { getOrCreateDirect } from '@/api/conversations';
 import { fetchProfile } from '@/api/profiles';
@@ -17,6 +17,7 @@ import { Section } from '@/components/ui/Section';
 import { EmptyState, LoadingView } from '@/components/ui/States';
 import { useBlocks } from '@/hooks/useBlocks';
 import { useLastSeen } from '@/hooks/usePresence';
+import { confirmAction } from '@/lib/dialogs';
 import { errorKey } from '@/lib/errors';
 import { queryKeys } from '@/lib/queryClient';
 import { useMe } from '@/providers/AuthProvider';
@@ -58,21 +59,19 @@ export default function MemberScreen() {
   };
 
   const toggleBlock = () =>
-    Alert.alert(
-      blocked ? t('common.unblock') : t('common.block'),
-      blocked ? t('members.unblockConfirm', { name: member.display_name }) : t('members.blockConfirm', { name: member.display_name }),
-      [
-        { text: t('common.cancel'), style: 'cancel' },
-        {
-          text: blocked ? t('common.unblock') : t('common.block'),
-          style: 'destructive',
-          onPress: () => {
-            const mutation = blocked ? unblock : block;
-            mutation.mutate(member.id, { onError: (error) => toast.show(t(errorKey(error)), 'error') });
-          },
-        },
-      ],
-    );
+    confirmAction({
+      title: blocked ? t('common.unblock') : t('common.block'),
+      message: blocked
+        ? t('members.unblockConfirm', { name: member.display_name })
+        : t('members.blockConfirm', { name: member.display_name }),
+      cancelLabel: t('common.cancel'),
+      confirmLabel: blocked ? t('common.unblock') : t('common.block'),
+      destructive: true,
+      onConfirm: () => {
+        const mutation = blocked ? unblock : block;
+        mutation.mutate(member.id, { onError: (error) => toast.show(t(errorKey(error)), 'error') });
+      },
+    });
 
   return (
     <Screen scroll pattern>

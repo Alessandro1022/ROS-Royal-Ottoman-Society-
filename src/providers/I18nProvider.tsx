@@ -1,25 +1,22 @@
-import { getLocales } from 'expo-localization';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
-import { isLanguage, localeFor, translate, type Language, type Translate } from '@/i18n';
+import { DEFAULT_LANGUAGE, isLanguage, isRTL, localeFor, translate, type Language, type Translate } from '@/i18n';
 import { preferences } from '@/lib/preferences';
 
 interface I18nContextValue {
   language: Language;
   locale: string;
+  /** Arabiska och urdu skrivs från höger till vänster. */
+  rtl: boolean;
   t: Translate;
   setLanguage: (language: Language) => void;
 }
 
 const I18nContext = createContext<I18nContextValue | null>(null);
 
-function deviceLanguage(): Language {
-  const code = getLocales()[0]?.languageCode;
-  return isLanguage(code) ? code : 'en';
-}
-
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguageState] = useState<Language>(deviceLanguage);
+  // Engelska tills medlemmen själv väljer ett annat språk (sparas på enheten).
+  const [language, setLanguageState] = useState<Language>(DEFAULT_LANGUAGE);
 
   useEffect(() => {
     let mounted = true;
@@ -38,7 +35,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<I18nContextValue>(() => {
     const t: Translate = (key, params) => translate(language, key, params);
-    return { language, locale: localeFor(language), t, setLanguage };
+    return { language, locale: localeFor(language), rtl: isRTL(language), t, setLanguage };
   }, [language, setLanguage]);
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;

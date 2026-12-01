@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { Avatar } from '@/components/ui/Avatar';
+import { contextMenuProps } from '@/lib/web';
 import { useI18n } from '@/providers/I18nProvider';
 import { useTheme } from '@/providers/ThemeProvider';
 import { fontAssets, spacing } from '@/theme';
@@ -101,6 +102,7 @@ export const MessageBubble = memo(function MessageBubble({
         ) : null}
 
         <Pressable
+          {...contextMenuProps(() => !message.status && onLongPress(message))}
           onLongPress={() => !message.status && onLongPress(message)}
           onPress={() => (failed ? onRetry(message) : undefined)}
           delayLongPress={280}

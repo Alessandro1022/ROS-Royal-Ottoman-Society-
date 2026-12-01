@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 
 import { IconButton } from '@/components/ui/IconButton';
 import { useInbox } from '@/hooks/useInbox';
@@ -24,7 +24,13 @@ export default function TabsLayout() {
         headerTitleStyle: { fontFamily: fontAssets.displayBold, fontSize: 28, color: colors.text },
         headerTintColor: colors.primary,
         sceneStyle: { backgroundColor: colors.background },
-        tabBarStyle: { backgroundColor: colors.tabBar, borderTopColor: colors.gold, borderTopWidth: StyleSheet.hairlineWidth * 2 },
+        tabBarStyle: {
+          backgroundColor: colors.tabBar,
+          borderTopColor: colors.gold,
+          borderTopWidth: StyleSheet.hairlineWidth * 2,
+          // Webbläsaren saknar säkra marginaler, så etiketterna behöver egen luft.
+          ...(Platform.OS === 'web' ? { height: 64, paddingTop: 4, paddingBottom: 6 } : null),
+        },
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textSubtle,
         tabBarLabelStyle: { fontFamily: fontAssets.bodyMedium, fontSize: 11 },

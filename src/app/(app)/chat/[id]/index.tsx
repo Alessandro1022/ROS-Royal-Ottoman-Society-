@@ -1,7 +1,7 @@
 import * as Clipboard from 'expo-clipboard';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
 
 import { ChatHeader } from '@/components/chat/ChatHeader';
 import { conversationTitle } from '@/components/chat/ChatListItem';
@@ -21,6 +21,7 @@ import { useMessageActions } from '@/hooks/useMessageActions';
 import { useMessages } from '@/hooks/useMessages';
 import { useLastSeen } from '@/hooks/usePresence';
 import { useSendMessage } from '@/hooks/useSendMessage';
+import { confirmAction } from '@/lib/dialogs';
 import { AppError, errorKey } from '@/lib/errors';
 import { pickImage, type ImageSource } from '@/lib/media';
 import { useAuth, useMe } from '@/providers/AuthProvider';
@@ -143,10 +144,14 @@ export default function ChatScreen() {
 
   const confirmDelete = (message: Message) => {
     afterSheetClose(() =>
-      Alert.alert(t('chat.deleteForEveryone'), t('chat.deleteConfirm'), [
-        { text: t('common.cancel'), style: 'cancel' },
-        { text: t('common.delete'), style: 'destructive', onPress: () => void actions.remove(message) },
-      ]),
+      confirmAction({
+        title: t('chat.deleteForEveryone'),
+        message: t('chat.deleteConfirm'),
+        cancelLabel: t('common.cancel'),
+        confirmLabel: t('common.delete'),
+        destructive: true,
+        onConfirm: () => void actions.remove(message),
+      }),
     );
   };
 
@@ -207,7 +212,8 @@ export default function ChatScreen() {
         disabled={!canWrite}
         disabledReason={blockedByMe ? t('members.blocked') : undefined}
         onSend={handleSend}
-        onAttach={() => setAttachOpen(true)}
+        // Webbläsarens filväljare erbjuder både kamera och bildbibliotek själv.
+        onAttach={() => (Platform.OS === 'web' ? void attach('library') : setAttachOpen(true))}
         onTyping={sendTyping}
         onCancelReply={() => setReplyTo(null)}
         onCancelEdit={() => setEditing(null)}

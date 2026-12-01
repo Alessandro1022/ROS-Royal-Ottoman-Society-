@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
 
 import { adminSearchMembers, setUserBanned, setUserRole } from '@/api/admin';
 import { MemberRow } from '@/components/members/MemberRow';
@@ -10,6 +10,7 @@ import { Sheet, SheetAction } from '@/components/ui/Sheet';
 import { EmptyState } from '@/components/ui/States';
 import { TextField } from '@/components/ui/TextField';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { confirmAction } from '@/lib/dialogs';
 import { errorKey } from '@/lib/errors';
 import { queryKeys } from '@/lib/queryClient';
 import { useAuth, useMe } from '@/providers/AuthProvider';
@@ -61,14 +62,14 @@ export default function AdminMembersScreen() {
     const banned = !!member.banned_at;
     setSelected(null);
     afterSheetClose(() =>
-      Alert.alert(banned ? t('admin.unbanUser') : t('admin.banUser'), banned ? undefined : t('admin.banConfirm', { name: member.display_name }), [
-        { text: t('common.cancel'), style: 'cancel' },
-        {
-          text: banned ? t('admin.unbanUser') : t('admin.banUser'),
-          style: 'destructive',
-          onPress: () => void run(() => setUserBanned(member.id, !banned)),
-        },
-      ]),
+      confirmAction({
+        title: banned ? t('admin.unbanUser') : t('admin.banUser'),
+        message: banned ? undefined : t('admin.banConfirm', { name: member.display_name }),
+        cancelLabel: t('common.cancel'),
+        confirmLabel: banned ? t('admin.unbanUser') : t('admin.banUser'),
+        destructive: true,
+        onConfirm: () => void run(() => setUserBanned(member.id, !banned)),
+      }),
     );
   };
 

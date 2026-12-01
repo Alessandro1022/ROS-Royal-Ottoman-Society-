@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/ui/AppText';
 import { Avatar } from '@/components/ui/Avatar';
 import { CountBadge } from '@/components/ui/Badge';
+import { contextMenuProps } from '@/lib/web';
 import { useI18n } from '@/providers/I18nProvider';
 import { useTheme } from '@/providers/ThemeProvider';
 import { spacing } from '@/theme';
@@ -36,6 +37,7 @@ export const ChatListItem = memo(function ChatListItem({ item, myId, onPress, on
 
   return (
     <Pressable
+      {...contextMenuProps(() => onLongPress(item))}
       onPress={() => onPress(item)}
       onLongPress={() => onLongPress(item)}
       delayLongPress={350}
