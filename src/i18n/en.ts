@@ -1,9 +1,9 @@
-import type { TranslationKey } from './sv';
-
-export const en: Record<TranslationKey, string> = {
+// English – the main language and the source of all keys.
+// Every other language must have exactly the same keys.
+export const en = {
   'app.name': 'Royal Ottoman Society',
   'app.short': 'ROS',
-  'app.tagline': 'A salon for friends of the Ottoman heritage',
+  'app.tagline': 'A home for lovers of Ottoman history and culture',
 
   'common.cancel': 'Cancel',
   'common.save': 'Save',
@@ -52,7 +52,7 @@ export const en: Record<TranslationKey, string> = {
   'auth.forgotPassword': 'Forgot your password?',
   'auth.haveAccount': 'Already a member? Sign in',
   'auth.noAccount': 'New here? Join',
-  'auth.welcomeTitle': 'Welcome to the salon',
+  'auth.welcomeTitle': 'Welcome to the Society',
   'auth.welcomeBody': 'Chat, share and talk with others who love Ottoman history, art and culture.',
   'auth.signInTitle': 'Welcome back',
   'auth.signInBody': 'Sign in to continue the conversation.',
@@ -198,7 +198,7 @@ export const en: Record<TranslationKey, string> = {
   'feed.title': 'Kahvehane',
   'feed.subtitle': 'Conversations, finds and stories',
   'feed.compose': 'New post',
-  'feed.placeholder': 'What would you like to share with the salon?',
+  'feed.placeholder': 'What would you like to share?',
   'feed.publish': 'Publish',
   'feed.addImage': 'Add photo',
   'feed.removeImage': 'Remove photo',
@@ -333,4 +333,6 @@ export const en: Record<TranslationKey, string> = {
 
   'notFound.title': 'Page not found',
   'notFound.link': 'Go to the start page',
-};
+} as const;
+
+export type TranslationKey = keyof typeof en;

@@ -1,8 +1,8 @@
 {
   "name": "Royal Ottoman Society",
   "short_name": "ROS",
-  "description": "Chatt och kahvehane för medlemmar i Royal Ottoman Society.",
-  "lang": "sv",
+  "description": "Chat and kahvehane for members of the Royal Ottoman Society.",
+  "lang": "en",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

@@ -1,8 +1,9 @@
-// Svenska – grundspråk. Alla andra språk måste ha exakt samma nycklar.
-export const sv = {
+import type { TranslationKey } from './en';
+
+export const sv: Record<TranslationKey, string> = {
   'app.name': 'Royal Ottoman Society',
   'app.short': 'ROS',
-  'app.tagline': 'En salong för vänner av det osmanska arvet',
+  'app.tagline': 'Ett hem för alla som älskar osmansk historia och kultur',
 
   'common.cancel': 'Avbryt',
   'common.save': 'Spara',
@@ -51,7 +52,7 @@ export const sv = {
   'auth.forgotPassword': 'Glömt lösenordet?',
   'auth.haveAccount': 'Har du redan ett konto? Logga in',
   'auth.noAccount': 'Ny här? Bli medlem',
-  'auth.welcomeTitle': 'Välkommen till salongen',
+  'auth.welcomeTitle': 'Välkommen till sällskapet',
   'auth.welcomeBody': 'Chatta, dela och samtala med andra som älskar osmansk historia, konst och kultur.',
   'auth.signInTitle': 'Välkommen tillbaka',
   'auth.signInBody': 'Logga in för att fortsätta samtalen.',
@@ -197,7 +198,7 @@ export const sv = {
   'feed.title': 'Kahvehane',
   'feed.subtitle': 'Samtal, fynd och berättelser',
   'feed.compose': 'Nytt inlägg',
-  'feed.placeholder': 'Vad vill du dela med salongen?',
+  'feed.placeholder': 'Vad vill du dela?',
   'feed.publish': 'Publicera',
   'feed.addImage': 'Lägg till bild',
   'feed.removeImage': 'Ta bort bild',
@@ -332,6 +333,4 @@ export const sv = {
 
   'notFound.title': 'Sidan finns inte',
   'notFound.link': 'Till startsidan',
-} as const;
-
-export type TranslationKey = keyof typeof sv;
+};

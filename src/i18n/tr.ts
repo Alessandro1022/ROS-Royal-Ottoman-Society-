@@ -1,9 +1,9 @@
-import type { TranslationKey } from './sv';
+import type { TranslationKey } from './en';
 
 export const tr: Record<TranslationKey, string> = {
   'app.name': 'Royal Ottoman Society',
   'app.short': 'ROS',
-  'app.tagline': 'Osmanlı mirasının dostları için bir salon',
+  'app.tagline': 'Osmanlı tarihini ve kültürünü sevenlerin buluşma yeri',
 
   'common.cancel': 'Vazgeç',
   'common.save': 'Kaydet',
@@ -52,7 +52,7 @@ export const tr: Record<TranslationKey, string> = {
   'auth.forgotPassword': 'Şifreni mi unuttun?',
   'auth.haveAccount': 'Zaten üye misin? Giriş yap',
   'auth.noAccount': 'Yeni misin? Üye ol',
-  'auth.welcomeTitle': 'Salona hoş geldin',
+  'auth.welcomeTitle': 'Cemiyete hoş geldin',
   'auth.welcomeBody': 'Osmanlı tarihini, sanatını ve kültürünü seven insanlarla sohbet et, paylaş ve konuş.',
   'auth.signInTitle': 'Tekrar hoş geldin',
   'auth.signInBody': 'Sohbetlere devam etmek için giriş yap.',
@@ -198,7 +198,7 @@ export const tr: Record<TranslationKey, string> = {
   'feed.title': 'Kahvehane',
   'feed.subtitle': 'Sohbetler, keşifler ve hikâyeler',
   'feed.compose': 'Yeni gönderi',
-  'feed.placeholder': 'Salonla ne paylaşmak istersin?',
+  'feed.placeholder': 'Ne paylaşmak istersin?',
   'feed.publish': 'Yayınla',
   'feed.addImage': 'Fotoğraf ekle',
   'feed.removeImage': 'Fotoğrafı kaldır',
