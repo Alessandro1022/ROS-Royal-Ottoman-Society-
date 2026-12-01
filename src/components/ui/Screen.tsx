@@ -2,14 +2,19 @@ import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets, type Edge } from 'react-native-safe-area-context';
 
-import { IznikPattern } from '@/components/ottoman/IznikPattern';
+import { OttomanBackdrop } from '@/components/ottoman/OttomanBackdrop';
 import { useTheme } from '@/providers/ThemeProvider';
 import { layout, spacing } from '@/theme';
 
 interface ScreenProps {
   children: ReactNode;
   scroll?: boolean;
-  pattern?: boolean;
+  /**
+   * backdrop (standard): osmanskt mönster bakom innehållet.
+   * plain: enfärgad bakgrund.
+   * transparent: för flikarna, där mönstret redan ligger bakom.
+   */
+  background?: 'backdrop' | 'plain' | 'transparent';
   edges?: Edge[];
   padded?: boolean;
   style?: StyleProp<ViewStyle>;
@@ -18,11 +23,11 @@ interface ScreenProps {
   refreshControl?: React.ComponentProps<typeof ScrollView>['refreshControl'];
 }
 
-/** Basyta för alla skärmar: bakgrund, valfritt kakelmönster och säkra marginaler. */
+/** Basyta för alla skärmar: bakgrund (med İznik-mönster), säkra marginaler och rullning. */
 export function Screen({
   children,
   scroll = false,
-  pattern = false,
+  background = 'backdrop',
   edges = [],
   padded = true,
   style,
@@ -43,8 +48,8 @@ export function Screen({
   const inner = [padded && styles.padded, styles.centered, contentStyle];
 
   return (
-    <View style={[styles.root, { backgroundColor: colors.background }, safe, style]}>
-      {pattern ? <IznikPattern /> : null}
+    <View style={[styles.root, { backgroundColor: background === 'plain' ? colors.background : 'transparent' }, safe, style]}>
+      {background === 'backdrop' ? <OttomanBackdrop /> : null}
       {scroll ? (
         <ScrollView
           contentInsetAdjustmentBehavior="automatic"

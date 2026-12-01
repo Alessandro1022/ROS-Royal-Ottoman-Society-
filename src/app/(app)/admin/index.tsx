@@ -61,7 +61,6 @@ export default function AdminScreen() {
   return (
     <Screen
       scroll
-      pattern
       refreshControl={<RefreshControl refreshing={stats.isRefetching} onRefresh={() => void stats.refetch()} tintColor={colors.primary} />}
     >
       <View style={styles.hero}>

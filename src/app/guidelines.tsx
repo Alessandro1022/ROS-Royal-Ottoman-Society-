@@ -17,7 +17,7 @@ export default function GuidelinesScreen() {
   const { colors } = useTheme();
 
   return (
-    <Screen scroll pattern>
+    <Screen scroll>
       <View style={styles.hero}>
         <TulipMark size={64} />
         <AppText variant="title" align="center">

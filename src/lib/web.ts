@@ -1,3 +1,4 @@
+import { useLayoutEffect, type RefObject } from 'react';
 import { Platform, type TextInputKeyPressEvent } from 'react-native';
 
 /** Animated kan bara använda den inbyggda drivern i mobilen; webben kör i JS. */
@@ -39,4 +40,22 @@ export function enterToSubmit(onSubmit: () => void): ((event: TextInputKeyPressE
     event.preventDefault();
     onSubmit();
   };
+}
+
+/** Flerradiga fält börjar på en rad i webbläsaren (annars visar <textarea> två). */
+export const WEB_SINGLE_ROW = Platform.OS === 'web' ? 1 : undefined;
+
+/**
+ * På webben är flerradiga fält <textarea>: låt fältet växa med texten upp
+ * till maxHeight och krympa igen när det töms, som i WhatsApp. I mobilen
+ * sköter React Native det själv.
+ */
+export function useAutoGrow(ref: RefObject<unknown>, value: string, maxHeight: number, enabled = true): void {
+  useLayoutEffect(() => {
+    if (Platform.OS !== 'web' || !enabled) return;
+    const node = ref.current as HTMLTextAreaElement | null;
+    if (!node?.style) return;
+    node.style.height = 'auto';
+    node.style.height = `${Math.min(node.scrollHeight, maxHeight)}px`;
+  }, [ref, value, maxHeight, enabled]);
 }

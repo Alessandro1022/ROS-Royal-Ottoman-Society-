@@ -43,7 +43,7 @@ export default function AppLayout() {
 
   if (banned) {
     return (
-      <Screen pattern edges={['top', 'bottom']}>
+      <Screen edges={['top', 'bottom']}>
         <View style={styles.banned}>
           <StarMedallion size={80} />
           <AppText variant="title" align="center">
@@ -70,6 +70,10 @@ export default function AppLayout() {
       <Stack.Screen name="edit-group/[id]" options={{ title: t('group.edit'), presentation: 'modal' }} />
       <Stack.Screen name="member/[id]" options={{ title: '' }} />
       <Stack.Screen name="post/[id]" options={{ title: t('feed.post') }} />
+      <Stack.Screen name="members" options={{ title: t('tabs.members') }} />
+      <Stack.Screen name="article/[id]" options={{ title: '' }} />
+      <Stack.Screen name="edit-article" options={{ title: t('library.newArticle'), presentation: 'modal' }} />
+      <Stack.Screen name="ask-ai" options={{ title: t('ai.title') }} />
       <Stack.Screen name="compose-post" options={{ title: t('feed.compose'), presentation: 'modal' }} />
       <Stack.Screen name="report" options={{ title: t('report.title'), presentation: 'modal' }} />
       <Stack.Screen name="image-viewer" options={{ headerShown: false, presentation: 'fullScreenModal', animation: 'fade' }} />

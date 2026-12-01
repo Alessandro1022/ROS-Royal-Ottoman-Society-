@@ -18,7 +18,7 @@ export function ConfigMissing() {
   }, []);
 
   return (
-    <Screen pattern edges={['top', 'bottom']}>
+    <Screen edges={['top', 'bottom']}>
       <View style={styles.center}>
         <TulipMark size={72} />
         <Card accent style={styles.card}>

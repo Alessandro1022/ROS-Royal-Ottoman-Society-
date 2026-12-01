@@ -39,7 +39,8 @@ export function FilterChips<T extends string>({ chips, value, onChange, style }:
             style={({ pressed }) => [
               styles.chip,
               {
-                backgroundColor: active ? colors.primarySoft : colors.input,
+                backgroundColor: active ? colors.primarySoft : colors.surface,
+                borderColor: active ? colors.primarySoft : colors.border,
                 opacity: pressed ? 0.75 : 1,
               },
             ]}
@@ -62,6 +63,7 @@ const styles = StyleSheet.create({
     height: 32,
     paddingHorizontal: 14,
     borderRadius: radius.pill,
+    borderWidth: StyleSheet.hairlineWidth,
     alignItems: 'center',
     justifyContent: 'center',
   },

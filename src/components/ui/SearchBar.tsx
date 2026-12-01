@@ -19,7 +19,7 @@ export function SearchBar({ value, onChangeText, placeholder, style, autoFocus }
   const { t } = useI18n();
 
   return (
-    <View style={[styles.box, { backgroundColor: colors.input }, style]}>
+    <View style={[styles.box, { backgroundColor: colors.surface, borderColor: colors.border }, style]}>
       <Ionicons name="search" size={18} color={colors.textSubtle} />
       <TextInput
         value={value}
@@ -50,6 +50,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     height: 40,
     borderRadius: radius.md,
+    borderWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: spacing.md,
   },
   input: {

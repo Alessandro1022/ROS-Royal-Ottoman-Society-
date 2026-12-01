@@ -396,6 +396,84 @@ async function main() {
   const seededNews = await admin.query(`select c.member_count, c.admins_only from public.conversations c where c.title = '📣 Announcements' and c.auto_join`);
   ok(seededNews.rows.length === 1 && seededNews.rows[0].admins_only && seededNews.rows[0].member_count === activeProfiles.rows[0].n + 1, 'startpaketets kanal har alla aktiva medlemmar');
 
+  const sweSystem = await admin.query(
+    `select count(*)::int n from public.messages m join public.conversations c on c.id = m.conversation_id
+      where c.title = 'SWE 🇸🇪 - Royal Ottoman Society Sweden' and m.kind = 'system'`,
+  );
+  ok(sweSystem.rows[0].n === 1, 'startpaketets grupper får "group created"');
+
+  console.log('• Startpaket i appen och siffror');
+  const packDenied = await fails(B, 'select public.create_community_starter_pack()');
+  ok(packDenied && packDenied.includes('not_allowed'), 'vanlig medlem kan inte skapa startpaketet');
+  const packAgain = await as(A, 'select public.create_community_starter_pack() as n');
+  ok(packAgain.rows[0].n === 0, 'startpaketet skapar inget när allt redan finns');
+  const packInternal = await fails(A, 'select public.community_starter_pack_for($1)', [A]);
+  ok(packInternal && packInternal.includes('permission denied'), 'den interna startpaket-funktionen är stängd');
+  const expected = await admin.query(
+    `select (select count(*)::int from public.profiles where banned_at is null) m,
+            (select count(*)::int from public.conversations where kind = 'group' and is_public) g`,
+  );
+  const communityStats = await as(B, 'select * from public.get_community_stats()');
+  ok(
+    communityStats.rows.length === 1 && communityStats.rows[0].members === expected.rows[0].m && communityStats.rows[0].groups === expected.rows[0].g,
+    `get_community_stats (${JSON.stringify(communityStats.rows[0])})`,
+  );
+  const statsBanned = await as(C, 'select * from public.get_community_stats()');
+  ok(statsBanned.rows.length === 0, 'avstängda får inga siffror');
+  const statsAnon = await fails(null, 'select * from public.get_community_stats()');
+  ok(statsAnon && statsAnon.includes('permission denied'), 'anon kan inte läsa siffrorna');
+
+  console.log('• Bibliotek');
+  const starterArticles = await as(B, 'select count(*)::int n from public.articles');
+  ok(starterArticles.rows[0].n === 7, `medlemmar ser startartiklarna (${starterArticles.rows[0].n})`);
+  const anonArticles = await fails(null, 'select * from public.articles');
+  ok(anonArticles && anonArticles.includes('permission denied'), 'anon kan inte läsa artiklar');
+  const memberWrite = await fails(B, `insert into public.articles (title, body) values ('Min artikel', 'Text')`);
+  ok(memberWrite && memberWrite.includes('row-level security'), 'vanlig medlem kan inte skriva artiklar');
+  const article = (
+    await as(A, `insert into public.articles (title, summary, body, category) values ('Ottoman calligraphy', 'Kort', 'Om kalligrafi', 'culture') returning id, author_id`)
+  ).rows[0];
+  ok(article.author_id === A, 'admin skriver en artikel och står som författare');
+  const forgedAuthor = await fails(A, `insert into public.articles (title, body, author_id) values ('Fejk', 'x', $1)`, [B]);
+  ok(forgedAuthor && forgedAuthor.includes('permission denied'), 'författaren går inte att förfalska');
+  const badCategory = await fails(A, `insert into public.articles (title, body, category) values ('Fel kategori', 'x', 'gossip')`);
+  ok(badCategory && badCategory.includes('articles_category_check'), 'okänd kategori nekas');
+  const memberEdit = await as(B, `update public.articles set title = 'Hackad' where id = $1 returning id`, [article.id]);
+  ok(memberEdit.rows.length === 0, 'vanlig medlem kan inte ändra artiklar');
+  await as(A, 'update public.articles set published = false where id = $1', [article.id]);
+  const hiddenForMember = await as(B, 'select count(*)::int n from public.articles where id = $1', [article.id]);
+  const visibleForStaff = await as(A, 'select count(*)::int n from public.articles where id = $1', [article.id]);
+  ok(hiddenForMember.rows[0].n === 0 && visibleForStaff.rows[0].n === 1, 'utkast syns bara för personalen');
+  const bannedArticles = await as(C, 'select count(*)::int n from public.articles');
+  ok(bannedArticles.rows[0].n === 0, 'avstängda ser inga artiklar');
+  const memberDelete = await as(B, 'delete from public.articles where id = $1 returning id', [article.id]);
+  ok(memberDelete.rows.length === 0, 'vanlig medlem kan inte radera artiklar');
+  const staffDelete = await as(A, 'delete from public.articles where id = $1 returning id', [article.id]);
+  ok(staffDelete.rows.length === 1, 'admin raderar artikeln');
+
+  console.log('• AI-historik');
+  await admin.query(`insert into public.ai_messages (user_id, role, content) values ($1, 'user', 'Vem var Sinan?'), ($1, 'assistant', 'En arkitekt.')`, [B]);
+  const ownAi = await as(B, 'select count(*)::int n from public.ai_messages');
+  ok(ownAi.rows[0].n === 2, 'medlemmen ser sin egen AI-historik');
+  const otherAi = await as(E, 'select count(*)::int n from public.ai_messages');
+  ok(otherAi.rows[0].n === 0, 'andra ser inte historiken');
+  const forgedAi = await fails(B, `insert into public.ai_messages (user_id, role, content) values ($1, 'assistant', 'Fejksvar')`, [B]);
+  ok(forgedAi && forgedAi.includes('permission denied'), 'klienten kan inte skriva AI-svar själv');
+  const otherDelete = await as(E, 'delete from public.ai_messages returning id');
+  ok(otherDelete.rows.length === 0, 'andra kan inte radera historiken');
+  const ownDelete = await as(B, 'delete from public.ai_messages where user_id = $1 returning id', [B]);
+  ok(ownDelete.rows.length === 2, 'medlemmen rensar sin historik');
+  const anonAi = await fails(null, 'select * from public.ai_messages');
+  ok(anonAi && anonAi.includes('permission denied'), 'anon kan inte läsa AI-historik');
+
+  console.log('• Uppdateringen går att köra igen');
+  for (const f of ['20261201090000_community.sql', '20261201190000_library_ai.sql']) {
+    const again = await admin.query(fs.readFileSync(path.join(MIGRATIONS, f), 'utf8')).then(() => null).catch((e) => e.message);
+    ok(again === null, `${f} körs en gång till utan fel`, again ?? '');
+  }
+  const articlesAfterRerun = await admin.query('select count(*)::int n from public.articles');
+  ok(articlesAfterRerun.rows[0].n === 7, 'inga dubbletter av startartiklarna');
+
   console.log('• Push-tokens');
   await as(D, `select public.register_push_token('ExponentPushToken[abcdefghij]', 'ios')`);
   await as(E, `select public.register_push_token('ExponentPushToken[abcdefghij]', 'ios')`);

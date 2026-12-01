@@ -31,6 +31,12 @@ En grupp med 100 aktiva medlemmar som skickar 500 meddelanden per dag ger i vär
 - **Gränser:** privata grupper 1 024 medlemmar, offentliga community-grupper 5 000. Kanaler med automatiskt medlemskap rymmer alla. Spamspärren (20 meddelanden per 10 sekunder och person) gäller överallt.
 - **Struktur:** en kanal för nyheter och en grupp per land håller samtalen lagom stora, precis som i WhatsApp-communityn.
 
+## Ask AI
+
+- Varje fråga är ett anrop till Edge Function `ask-ai` och ett till AI-tjänsten. Gratisnivån för Edge Functions (500 000 anrop i månaden) räcker långt.
+- Dagsgränsen (`AI_DAILY_LIMIT`, standard 20 per medlem) skyddar både kostnaden och gratisnivåerna.
+- Google Geminis gratisnivå har gränser per minut och dygn per projekt. Blir det trångt: byt till en betald nivå eller till Claude (`ANTHROPIC_API_KEY`). Med Claude Haiku 5.5 kostar tusen frågor runt 0,30 $.
+
 ## Inbyggda optimeringar
 
 - Index på alla sökvägar: meddelanden per samtal och tid, medlemskap per användare, trigram-index för medlemssök.

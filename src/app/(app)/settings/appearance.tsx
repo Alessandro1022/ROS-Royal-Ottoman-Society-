@@ -13,10 +13,10 @@ import { spacing } from '@/theme';
 
 export default function AppearanceScreen() {
   const { t, language, setLanguage } = useI18n();
-  const { colors, preference, setPreference } = useTheme();
+  const { colors, preference, setPreference, pattern, setPattern } = useTheme();
 
   return (
-    <Screen scroll pattern>
+    <Screen scroll>
       <Section title={t('settings.theme')}>
         <View style={styles.segment}>
           <SegmentedControl<ThemePreference>
@@ -29,6 +29,10 @@ export default function AppearanceScreen() {
             ]}
           />
         </View>
+      </Section>
+
+      <Section footer={t('settings.patternHint')}>
+        <ListRow icon="grid-outline" title={t('settings.pattern')} switchValue={pattern} onSwitchChange={setPattern} divider={false} />
       </Section>
 
       <Section title={t('settings.language')}>

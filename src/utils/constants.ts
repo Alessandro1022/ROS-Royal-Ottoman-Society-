@@ -25,3 +25,6 @@ export const MUTE_OPTIONS = [
 
 /** "Tills vidare" lagras som ett datum långt fram i tiden. */
 export const MUTE_FOREVER_ISO = '2999-12-31T00:00:00.000Z';
+
+/** Uppdateringsfilen som admins kör i Supabase → SQL Editor (GitHub har en kopieringsknapp). */
+export const SETUP_SQL_URL = 'https://github.com/Alessandro1022/ROS-Royal-Ottoman-Society-/blob/main/supabase/update.sql';

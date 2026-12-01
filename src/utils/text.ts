@@ -28,3 +28,8 @@ export function joinNames(names: string[], max = 3): string {
   if (names.length <= max) return names.join(', ');
   return `${names.slice(0, max).join(', ')} +${names.length - max}`;
 }
+
+/** Gör % och _ bokstavliga i en LIKE-sökning. */
+export function escapeLike(value: string): string {
+  return value.replace(/[\\%_]/g, (char) => `\\${char}`);
+}

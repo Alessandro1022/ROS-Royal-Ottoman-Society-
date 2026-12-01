@@ -210,3 +210,45 @@ export interface ConversationSettings {
   auto_join: boolean;
   sort_order: number;
 }
+
+/** Siffror för Community-sidan (get_community_stats). */
+export interface CommunityStats {
+  members: number;
+  groups: number;
+}
+
+export const ARTICLE_CATEGORIES = ['history', 'culture', 'society', 'guide'] as const;
+export type ArticleCategory = (typeof ARTICLE_CATEGORIES)[number];
+
+/** Författaren till en artikel (null för startartiklarna). */
+export interface ArticleAuthor {
+  id: string;
+  display_name: string;
+  avatar_path: string | null;
+}
+
+/** En artikel i bibliotekets lista (utan brödtext). */
+export interface ArticleListItem {
+  id: string;
+  slug: string | null;
+  category: ArticleCategory;
+  title: string;
+  summary: string;
+  cover_path: string | null;
+  published: boolean;
+  published_at: string;
+  author: ArticleAuthor | null;
+}
+
+export interface Article extends ArticleListItem {
+  body: string;
+  updated_at: string;
+}
+
+/** En fråga eller ett svar i Ask AI. */
+export interface AiMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  created_at: string;
+}

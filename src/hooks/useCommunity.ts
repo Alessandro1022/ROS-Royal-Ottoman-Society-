@@ -1,6 +1,12 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 
-import { fetchCommunityGroups, fetchConversationSettings, joinCommunityGroup } from '@/api/community';
+import {
+  createCommunityStarterPack,
+  fetchCommunityGroups,
+  fetchCommunityStats,
+  fetchConversationSettings,
+  joinCommunityGroup,
+} from '@/api/community';
 import { queryClient, queryKeys } from '@/lib/queryClient';
 
 /** Communityns grupper. Uppdateras när fliken visas och varje minut. */
@@ -32,5 +38,28 @@ export function useConversationSettings(conversationId: string | undefined) {
     queryFn: () => fetchConversationSettings(conversationId ?? ''),
     enabled: !!conversationId,
     staleTime: 60_000,
+  });
+}
+
+/** Antal medlemmar och grupper, för Community-sidan. */
+export function useCommunityStats() {
+  return useQuery({
+    queryKey: queryKeys.communityStats,
+    queryFn: fetchCommunityStats,
+    staleTime: 5 * 60_000,
+    retry: false,
+  });
+}
+
+/** Admins: skapa kanalen, ROS-grupperna och landsgrupperna med ett tryck. */
+export function useCreateStarterPack() {
+  return useMutation({
+    mutationFn: createCommunityStarterPack,
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.community }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.inbox }),
+      ]);
+    },
   });
 }

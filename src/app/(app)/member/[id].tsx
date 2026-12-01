@@ -74,7 +74,7 @@ export default function MemberScreen() {
     });
 
   return (
-    <Screen scroll pattern>
+    <Screen scroll>
       <Stack.Screen options={{ title: member.display_name }} />
       <Card accent style={styles.card}>
         <Avatar path={member.avatar_path} name={member.display_name} id={member.id} size={110} ring online={isOnline(lastSeen.data)} />

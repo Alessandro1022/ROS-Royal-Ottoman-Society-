@@ -64,3 +64,15 @@ export function errorKey(error: unknown): TranslationKey {
 export function isNetworkError(error: unknown): boolean {
   return errorKey(error) === 'errors.network';
 }
+
+/**
+ * Saknas tabellen eller funktionen i databasen? Det betyder att
+ * uppdateringen (update.sql) inte har körts i Supabase än.
+ */
+export function isMissingBackend(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false;
+  const code = 'code' in error ? String((error as { code: unknown }).code) : '';
+  if (['PGRST202', 'PGRST205', '42P01', '42883', '42703'].includes(code)) return true;
+  const lower = messageOf(error).toLowerCase();
+  return lower.includes('schema cache') || lower.includes('does not exist');
+}

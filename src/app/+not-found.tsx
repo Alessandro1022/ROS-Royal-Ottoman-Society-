@@ -8,7 +8,7 @@ export default function NotFound() {
   const { t } = useI18n();
   const router = useRouter();
   return (
-    <Screen pattern>
+    <Screen>
       <EmptyState title={t('notFound.title')} actionLabel={t('notFound.link')} onAction={() => router.replace('/')} tulip />
     </Screen>
   );
