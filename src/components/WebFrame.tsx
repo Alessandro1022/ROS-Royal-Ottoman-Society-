@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { IznikPattern } from '@/components/ottoman/IznikPattern';
@@ -20,6 +20,12 @@ function WebColumn({ children }: { children: ReactNode }) {
   const { colors, scheme } = useTheme();
   const { width } = useWindowDimensions();
   const framed = width > layout.maxContentWidth + 48;
+
+  // Webbläsarens statusfält och bakgrund följer appens tema (även när man valt tema själv).
+  useEffect(() => {
+    document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => meta.setAttribute('content', colors.background));
+    document.body.style.backgroundColor = colors.background;
+  }, [colors.background]);
 
   return (
     <View style={[styles.backdrop, { backgroundColor: scheme === 'dark' ? '#090D18' : colors.surfaceAlt }]}>

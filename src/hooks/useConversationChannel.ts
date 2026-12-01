@@ -36,7 +36,9 @@ export function useConversationChannel({ conversationId, myId, myName, onIncomin
   const typingTimers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   const [typing, setTyping] = useState<TypingUser[]>([]);
   const onIncomingRef = useRef(onIncoming);
-  onIncomingRef.current = onIncoming;
+  useEffect(() => {
+    onIncomingRef.current = onIncoming;
+  });
 
   const clearTyping = useCallback((userId: string) => {
     const timer = typingTimers.current.get(userId);

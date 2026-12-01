@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '@/components/ui/AppText';
 import { Avatar } from '@/components/ui/Avatar';
 import { IconButton } from '@/components/ui/IconButton';
+import { useI18n } from '@/providers/I18nProvider';
 import { useTheme } from '@/providers/ThemeProvider';
 import { spacing } from '@/theme';
 
@@ -22,6 +23,7 @@ interface ChatHeaderProps {
 /** Egen rubrikrad för chattvyn (så att tangentbordshanteringen blir exakt). */
 export function ChatHeader({ title, subtitle, subtitleHighlight, avatarPath, avatarId, isGroup, online, onPressInfo }: ChatHeaderProps) {
   const { colors } = useTheme();
+  const { t } = useI18n();
   const insets = useSafeAreaInsets();
   const router = useRouter();
 
@@ -29,12 +31,12 @@ export function ChatHeader({ title, subtitle, subtitleHighlight, avatarPath, ava
     <View
       style={[
         styles.root,
-        { paddingTop: insets.top + spacing.xs, backgroundColor: colors.surface, borderBottomColor: colors.gold },
+        { paddingTop: insets.top + spacing.xs, backgroundColor: colors.surface, borderBottomColor: colors.border },
       ]}
     >
       <IconButton
         name="chevron-back"
-        label="Tillbaka"
+        label={t('common.back')}
         onPress={() => (router.canGoBack() ? router.back() : router.replace('/chats'))}
         size={26}
       />
@@ -56,7 +58,7 @@ export function ChatHeader({ title, subtitle, subtitleHighlight, avatarPath, ava
           ) : null}
         </View>
       </Pressable>
-      <IconButton name="ellipsis-vertical" label="Info" onPress={onPressInfo} size={22} />
+      <IconButton name="ellipsis-vertical" label={t('a11y.chatInfo')} onPress={onPressInfo} size={22} />
     </View>
   );
 }

@@ -122,7 +122,7 @@ export default function NewGroupScreen() {
   return (
     <KeyboardAvoidingView style={styles.root} behavior="padding" keyboardVerticalOffset={headerHeight}>
       <ScrollView contentContainerStyle={[styles.details, { paddingBottom: insets.bottom + spacing.xl }]} keyboardShouldPersistTaps="handled">
-        <Pressable onPress={choosePhoto} style={[styles.photo, { borderColor: colors.gold, backgroundColor: colors.surfaceAlt }]} accessibilityRole="button" accessibilityLabel={t('group.changePhoto')}>
+        <Pressable onPress={choosePhoto} style={[styles.photo, { borderColor: colors.border, backgroundColor: colors.surfaceAlt }]} accessibilityRole="button" accessibilityLabel={t('group.changePhoto')}>
           {photo ? (
             <Image source={{ uri: photo }} style={styles.photoImage} contentFit="cover" />
           ) : (

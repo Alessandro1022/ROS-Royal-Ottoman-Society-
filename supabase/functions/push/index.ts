@@ -5,7 +5,7 @@
 // Miljövariabler (Supabase → Edge Functions → Secrets):
 //   PUSH_WEBHOOK_SECRET  samma hemlighet som webhookens header x-webhook-secret
 //   EXPO_ACCESS_TOKEN    valfri, om "Enhanced push security" är på i Expo
-import { createClient } from 'jsr:@supabase/supabase-js@2';
+import { createClient, type SupabaseClient } from 'jsr:@supabase/supabase-js@2';
 import { json } from '../_shared/cors.ts';
 import { sendExpoPush, type ExpoPushMessage } from '../_shared/expo-push.ts';
 
@@ -37,16 +37,21 @@ interface PushTarget {
 }
 
 const PREVIEW_LENGTH = 140;
+// Supabase returnerar högst 1 000 rader per anrop (Settings → API → Max rows).
+// Stora grupper och kanalen hämtas därför sida för sida.
+const PAGE_SIZE = 1000;
+const MAX_PAGES = 200;
+const DELETE_CHUNK = 100;
 
 function buildMessage(target: PushTarget): ExpoPushMessage {
   const isGroup = target.conversation_kind === 'group';
-  const title = isGroup ? (target.conversation_title ?? 'Royal Ottoman Society') : target.sender_name;
+  const title = isGroup ? (target.conversation_title || 'Royal Ottoman Society') : target.sender_name || 'Royal Ottoman Society';
 
   let text: string;
   if (!target.show_preview) {
-    text = 'Nytt meddelande';
+    text = 'New message';
   } else if (target.message_kind === 'image') {
-    text = target.message_body ? `📷 ${target.message_body}` : '📷 Bild';
+    text = target.message_body ? `📷 ${target.message_body}` : '📷 Photo';
   } else {
     text = target.message_body.length > PREVIEW_LENGTH
       ? `${target.message_body.slice(0, PREVIEW_LENGTH)}…`
@@ -62,6 +67,22 @@ function buildMessage(target: PushTarget): ExpoPushMessage {
     priority: 'high',
     data: { type: 'message', conversationId: target.conversation_id },
   };
+}
+
+async function fetchTargets(supabase: SupabaseClient, messageId: string): Promise<PushTarget[]> {
+  const targets: PushTarget[] = [];
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const from = page * PAGE_SIZE;
+    const { data, error } = await supabase
+      .rpc('get_push_targets', { p_message: messageId })
+      .order('token')
+      .range(from, from + PAGE_SIZE - 1);
+    if (error) throw error;
+    const rows = (data ?? []) as PushTarget[];
+    targets.push(...rows);
+    if (rows.length < PAGE_SIZE) break;
+  }
+  return targets;
 }
 
 Deno.serve(async (req) => {
@@ -91,21 +112,23 @@ Deno.serve(async (req) => {
     { auth: { persistSession: false, autoRefreshToken: false } },
   );
 
-  const { data, error } = await supabase.rpc('get_push_targets', { p_message: record.id });
-  if (error) {
+  let targets: PushTarget[];
+  try {
+    targets = await fetchTargets(supabase, record.id);
+  } catch (error) {
     console.error('get_push_targets', error);
     return json({ error: 'lookup_failed' }, 500);
   }
 
-  const targets = (data ?? []) as PushTarget[];
   if (targets.length === 0) {
     return json({ sent: 0 });
   }
 
   const { sent, invalidTokens } = await sendExpoPush(targets.map(buildMessage));
 
-  if (invalidTokens.length > 0) {
-    const { error: deleteError } = await supabase.from('push_tokens').delete().in('token', invalidTokens);
+  for (let i = 0; i < invalidTokens.length; i += DELETE_CHUNK) {
+    const chunk = invalidTokens.slice(i, i + DELETE_CHUNK);
+    const { error: deleteError } = await supabase.from('push_tokens').delete().in('token', chunk);
     if (deleteError) console.error('Kunde inte rensa tokens', deleteError);
   }
 

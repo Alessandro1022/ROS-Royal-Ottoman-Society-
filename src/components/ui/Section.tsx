@@ -19,11 +19,11 @@ export function Section({ title, footer, children, style }: SectionProps) {
   return (
     <View style={[styles.wrapper, style]}>
       {title ? (
-        <AppText variant="overline" tone="gold" style={styles.title}>
+        <AppText variant="overline" tone="subtle" style={styles.title}>
           {title}
         </AppText>
       ) : null}
-      <View style={[styles.box, { backgroundColor: colors.surface, borderColor: colors.border }]}>{children}</View>
+      <View style={[styles.box, { backgroundColor: colors.surfaceAlt }]}>{children}</View>
       {footer ? (
         <AppText variant="caption" tone="subtle" style={styles.footer}>
           {footer}
@@ -42,7 +42,6 @@ const styles = StyleSheet.create({
   },
   box: {
     borderRadius: radius.lg,
-    borderWidth: StyleSheet.hairlineWidth * 2,
     overflow: 'hidden',
   },
   footer: {

@@ -57,7 +57,7 @@ export async function registerForPush(options: { prompt: boolean }): Promise<Pus
 
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('messages', {
-      name: 'Meddelanden',
+      name: 'Messages',
       importance: Notifications.AndroidImportance.HIGH,
       vibrationPattern: [0, 200, 120, 200],
       lightColor: '#8E1B2C',

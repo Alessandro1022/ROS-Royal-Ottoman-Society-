@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { updateGroup } from '@/api/conversations';
@@ -19,13 +19,14 @@ import { BUCKETS } from '@/lib/supabase';
 import { useI18n } from '@/providers/I18nProvider';
 import { useToast } from '@/providers/ToastProvider';
 import { spacing } from '@/theme';
+import { formatMemberCount } from '@/utils/format';
 import { LIMITS } from '@/utils/validation';
 
 export default function EditGroupScreen() {
   const { id = '' } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const toast = useToast();
   const conversation = useConversation(id);
   const info = conversation.data;
@@ -35,14 +36,16 @@ export default function EditGroupScreen() {
   const [avatarPath, setAvatarPath] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [loadedId, setLoadedId] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (info) {
-      setTitle(info.title ?? '');
-      setDescription(info.description ?? '');
-      setAvatarPath(info.avatar_path);
-    }
-  }, [info]);
+  // Fyll i formuläret när gruppen har laddats (en gång, så att en
+  // bakgrundsuppdatering inte skriver över det man håller på att ändra).
+  if (info && loadedId !== info.conversation_id) {
+    setLoadedId(info.conversation_id);
+    setTitle(info.title ?? '');
+    setDescription(info.description ?? '');
+    setAvatarPath(info.avatar_path);
+  }
 
   if (!info) return <LoadingView />;
 
@@ -100,7 +103,7 @@ export default function EditGroupScreen() {
       />
       <Button title={t('common.save')} onPress={save} loading={saving} disabled={!title.trim() || uploading} />
       <AppText variant="caption" tone="subtle" align="center">
-        {t('chat.members', { count: info.member_count })}
+        {formatMemberCount(info.member_count, locale, t)}
       </AppText>
     </Screen>
   );

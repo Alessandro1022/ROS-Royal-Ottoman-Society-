@@ -1,6 +1,6 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
-import { StarMedallion } from '@/components/ottoman/StarMedallion';
 import { TulipMark } from '@/components/ottoman/TulipMark';
 import type { TranslationKey } from '@/i18n';
 import { errorKey } from '@/lib/errors';
@@ -15,8 +15,7 @@ export function LoadingView({ label }: { label?: string }) {
   const { colors } = useTheme();
   return (
     <View style={styles.center} accessibilityRole="progressbar">
-      <TulipMark size={56} />
-      <ActivityIndicator color={colors.gold} style={styles.spinner} />
+      <ActivityIndicator color={colors.primary} size="large" style={styles.spinner} />
       {label ? (
         <AppText variant="caption" tone="muted">
           {label}
@@ -32,12 +31,23 @@ interface EmptyStateProps {
   actionLabel?: string;
   onAction?: () => void;
   tulip?: boolean;
+  icon?: keyof typeof Ionicons.glyphMap;
 }
 
-export function EmptyState({ title, body, actionLabel, onAction, tulip = false }: EmptyStateProps) {
+/** Rund, mjukt färgad ikon överst i tomma lägen och fel. */
+function StateIcon({ icon, tulip = false }: { icon: keyof typeof Ionicons.glyphMap; tulip?: boolean }) {
+  const { colors } = useTheme();
+  return (
+    <View style={[styles.iconCircle, { backgroundColor: colors.primarySoft }]}>
+      {tulip ? <TulipMark size={46} /> : <Ionicons name={icon} size={38} color={colors.primary} />}
+    </View>
+  );
+}
+
+export function EmptyState({ title, body, actionLabel, onAction, tulip = false, icon = 'sparkles-outline' }: EmptyStateProps) {
   return (
     <View style={styles.center}>
-      {tulip ? <TulipMark size={72} /> : <StarMedallion size={72} />}
+      <StateIcon icon={icon} tulip={tulip} />
       <AppText variant="heading" align="center" style={styles.title}>
         {title}
       </AppText>
@@ -47,7 +57,7 @@ export function EmptyState({ title, body, actionLabel, onAction, tulip = false }
         </AppText>
       ) : null}
       {actionLabel && onAction ? (
-        <Button title={actionLabel} onPress={onAction} fullWidth={false} style={styles.action} />
+        <Button title={actionLabel} icon="add" onPress={onAction} fullWidth={false} style={styles.action} />
       ) : null}
     </View>
   );
@@ -63,7 +73,7 @@ export function ErrorView({ error, onRetry, messageKey }: ErrorViewProps) {
   const { t } = useI18n();
   return (
     <View style={styles.center}>
-      <StarMedallion size={64} />
+      <StateIcon icon="cloud-offline-outline" />
       <AppText variant="body" tone="muted" align="center" style={styles.body}>
         {t(messageKey ?? errorKey(error))}
       </AppText>
@@ -91,5 +101,14 @@ const styles = StyleSheet.create({
   },
   action: {
     marginTop: spacing.lg,
+    alignSelf: 'center',
+  },
+  iconCircle: {
+    width: 88,
+    height: 88,
+    borderRadius: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.sm,
   },
 });

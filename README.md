@@ -1,13 +1,22 @@
 # Royal Ottoman Society
 
-Mobilapp (iOS och Android) för en sluten gemenskap av vänner till det osmanska arvet: chatt som i WhatsApp, grupper, bilder och ett gemensamt flöde, Kahvehane. Byggd med **Expo SDK 58** och **Supabase**.
+App för iOS, Android och webben för en sluten gemenskap av vänner till det osmanska arvet: chatt som i WhatsApp, en community med kanal och landsgrupper, bilder och ett gemensamt flöde, Kahvehane. Byggd med **Expo SDK 58** och **Supabase**.
 
 ## Funktioner
+
+**Design**
+- Ren, modern layout i WhatsApp-stil: sökfält, filter (Alla, Olästa, Grupper), flytande knapp för ny chatt, mjuka bubblor och ett diskret osmanskt mönster i chattbakgrunden. Ljust och mörkt läge.
+
+**Community (som WhatsApp Communities)**
+- Fliken **Community** samlar meddelandekanalen, grupperna man är med i och grupperna man kan gå med i själv – till exempel en per land.
+- Kanal: bara admins skriver, alla medlemmar (även nya) är med automatiskt.
+- Admins och moderatorer skapar grupper direkt i appen och kan göra vilken grupp som helst offentlig, till en kanal eller automatisk för alla.
+- Offentliga grupper rymmer 5 000 medlemmar och kanaler med automatiskt medlemskap rymmer alla.
 
 **Chatt**
 - Privata chattar och grupper med upp till 1 024 medlemmar.
 - Text, bilder (komprimeras automatiskt), svar på meddelanden, reaktioner (❤️ 👍 😂 😮 😢 🌷), redigera inom 15 minuter och radera för alla.
-- Läskvitton (guldfärgad dubbelbock), "skriver…", "senast aktiv" (kan döljas) och olästräknare.
+- Läskvitton (blå dubbelbock), "skriver…", "senast aktiv" (kan döljas) och olästräknare.
 - Optimistisk sändning: meddelandet syns direkt och skickas om automatiskt vid fel.
 - Fäst, arkivera, tysta, rensa och radera chattar.
 - Gruppadmins kan lägga till och ta bort medlemmar, utse admins och byta namn och bild.
@@ -17,7 +26,7 @@ Mobilapp (iOS och Android) för en sluten gemenskap av vänner till det osmanska
 
 **Medlemmar och profil**
 - Medlemskatalog med sök, profiler, blockering och rapportering.
-- Tema (Pergament, Topkapı natt eller automatiskt) och tio språk: engelska (huvudspråk), svenska, turkiska, norska, tyska, franska, spanska, arabiska, urdu och bengali. Språket väljs på startskärmen eller under Profil → Tema · Språk.
+- Tema (ljust, Topkapı natt eller automatiskt) och tio språk: engelska (huvudspråk), svenska, turkiska, norska, tyska, franska, spanska, arabiska, urdu och bengali. Språket väljs på startskärmen eller under Profil → Tema · Språk.
 
 **Säkerhet och moderering**
 - Radradsäkerhet (RLS) på varje tabell, kolumnbehörigheter och spamspärrar i databasen.
@@ -113,6 +122,15 @@ Skillnader mot mobilappen:
 - Sidan ska inte synas i sökmotorer (`robots.txt` och `noindex`). Den kan inte heller bäddas in på andra sajter.
 - Om Supabase får en egen domän måste den läggas till i `Content-Security-Policy` i `vercel.json`.
 
+### 8. Community: kanal och landsgrupper
+
+- **Nytt Supabase-projekt:** allt finns redan i `setup.sql` (steg 1).
+- **Databas som redan är igång:** öppna **SQL Editor**, klistra in hela `supabase/migrations/20261201090000_community.sql` och tryck **Run**. Filen går att köra flera gånger och rör inga befintliga chattar.
+- **Startpaket (valfritt):** gör dig till admin (steg 4) och kör sedan `supabase/seed_community.sql` på samma sätt. Det skapar 📣 Announcements (bara admins skriver, alla går med automatiskt), fyra ROS-grupper (Main Group, Member Chat Group, International Blog Team, New Ottomans) och 20 landsgrupper: IND, PAK, UK, RSA, IDN, USA, MUR, FR, BRA, MYS, CAN, BGD, SG, BEL, DZA, CHL, PHL, UGA, AUT och SWE. Grupper som redan finns hoppas över.
+- **I appen:** admins och moderatorer trycker **Community → Add group**. Lägg en flagga i namnet, till exempel `SWE 🇸🇪 - Royal Ottoman Society Sweden`, så blir flaggan gruppens bild. I en grupps info (⋮) finns reglagen **Show in Community**, **Only admins can send messages** och **Everyone joins automatically**.
+
+Medlemmarna går sedan med själva: **Community → Join** på sitt land.
+
 ## Kommandon
 
 | Kommando | Vad det gör |
@@ -122,8 +140,9 @@ Skillnader mot mobilappen:
 | `npm run web` | Startar webbversionen lokalt |
 | `npm run build:web` | Bygger webbversionen till `dist/` (det Vercel kör) |
 | `npm run typecheck` | TypeScript-kontroll |
+| `npm run lint` | ESLint (Expos regler) |
 | `npm run db:sql` | Bygger om `supabase/setup.sql` från migrationerna |
-| `npm run db:test` | Kör databastesterna (100+ kontroller av säkerhetsreglerna mot en lokal Postgres) |
+| `npm run db:test` | Kör databastesterna (120+ kontroller av säkerhetsreglerna mot en lokal Postgres) |
 | `npm run assets` | Skapar om ikoner och splash (kräver `npm i -D @resvg/resvg-js`) |
 
 ## Projektstruktur
@@ -134,7 +153,7 @@ src/
     (auth)/       Välkommen, logga in, registrera, verifiera, återställ
     (app)/        Inloggad del: flikar, chatt, grupper, profil, admin
   api/            Alla anrop till Supabase
-  components/     UI-komponenter (ui/, chat/, feed/, members/, ottoman/)
+  components/     UI-komponenter (ui/, chat/, community/, feed/, members/, ottoman/)
   hooks/          Datahämtning, realtid, sändning, närvaro, push
   i18n/           Tio språk – en.ts är källan, övriga måste ha samma nycklar
   lib/            Supabase-klient, cache, media, notiser, fel
@@ -144,6 +163,7 @@ src/
 supabase/
   migrations/     Databasen i ordning (källan)
   setup.sql       Allt i en fil för SQL Editor (genererad)
+  seed_community.sql  Valfritt startpaket: kanal och landsgrupper
   functions/      Edge Functions: push, delete-account
   tests/          Automatiska tester av RLS och RPC-funktionerna
 docs/             Arkitektur, säkerhet, skalning och App Store
@@ -155,4 +175,5 @@ docs/             Arkitektur, säkerhet, skalning och App Store
 - **"Email address not authorized":** se steg 2. Stäng av Confirm email eller lägg in egen SMTP.
 - **Ingen kod i mejlet:** mallen saknar `{{ .Token }}` (steg 2).
 - **Meddelanden kommer inte i realtid:** kontrollera att hela `setup.sql` kördes utan fel. Appen hämtar ändå om när den kommer till förgrunden.
+- **Community-fliken är tom:** kör community-filen och skapa grupper eller kör startpaketet (steg 8).
 - **Inga push-notiser:** kräver en riktig telefon, en utvecklingsbuild, `eas init`, deployad funktion och webhooken i steg 5.

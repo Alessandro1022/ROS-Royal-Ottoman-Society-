@@ -26,11 +26,12 @@ export function useMembers(conversationId: string) {
     staleTime: 60_000,
   });
 
+  const data = query.data;
   const byId = useMemo(() => {
-    const map = new Map<string, NonNullable<typeof query.data>[number]>();
-    for (const member of query.data ?? []) map.set(member.user_id, member);
+    const map = new Map<string, NonNullable<typeof data>[number]>();
+    for (const member of data ?? []) map.set(member.user_id, member);
     return map;
-  }, [query.data]);
+  }, [data]);
 
   return { ...query, byId };
 }

@@ -6,7 +6,7 @@ import { StyleSheet, View } from 'react-native';
 import { publicAvatarUrl } from '@/lib/media';
 import { useTheme } from '@/providers/ThemeProvider';
 import { fontAssets } from '@/theme';
-import { colorFor, initials } from '@/utils/text';
+import { initials } from '@/utils/text';
 
 import { AppText } from './AppText';
 
@@ -20,12 +20,32 @@ interface AvatarProps {
   online?: boolean;
 }
 
-/** Profil- eller gruppbild med initialer som reserv och tunn guldring. */
+// Flaggor (två "regional indicator"-tecken) var som helst i namnet, eller en
+// emoji först i namnet, t.ex. "SWE 🇸🇪 - Royal Ottoman Society" eller "📣 Nyheter".
+const FLAG = /(?:\uD83C[\uDDE6-\uDDFF]){2}/;
+const LEADING_EMOJI = /^(?:[\u2600-\u27BF]|\uD83C[\uDF00-\uDFFF]|\uD83D[\uDC00-\uDEFF]|\uD83E[\uDD00-\uDEFF])\uFE0F?/;
+
+/** Emoji att visa som gruppbild när gruppen saknar egen bild. */
+export function groupEmoji(name?: string | null): string | null {
+  if (!name) return null;
+  return name.match(FLAG)?.[0] ?? name.trim().match(LEADING_EMOJI)?.[0] ?? null;
+}
+
+function hashIndex(value: string, length: number): number {
+  let hash = 0;
+  for (let i = 0; i < value.length; i++) hash = (hash * 31 + value.charCodeAt(i)) | 0;
+  return Math.abs(hash) % length;
+}
+
+/** Profil- eller gruppbild. Utan bild: initialer på en mjuk färg, eller landets flagga för grupper. */
 export const Avatar = memo(function Avatar({ path, name, id, size = 48, ring = false, group = false, online = false }: AvatarProps) {
   const { colors } = useTheme();
   const uri = publicAvatarUrl(path);
-  const background = colorFor(id ?? name ?? '', colors.senderColors);
-  const ringWidth = ring ? Math.max(1.5, size / 28) : 0;
+  const tone = hashIndex(id ?? name ?? '', colors.avatarBackgrounds.length);
+  const background = colors.avatarBackgrounds[tone];
+  const foreground = colors.avatarText[tone];
+  const emoji = group && !uri ? groupEmoji(name) : null;
+  const ringWidth = ring ? Math.max(2, size / 32) : 0;
 
   return (
     <View style={{ width: size, height: size }}>
@@ -37,8 +57,8 @@ export const Avatar = memo(function Avatar({ path, name, id, size = 48, ring = f
             height: size,
             borderRadius: size / 2,
             borderWidth: ringWidth,
-            borderColor: colors.gold,
-            backgroundColor: uri ? colors.surfaceAlt : background,
+            borderColor: colors.surface,
+            backgroundColor: uri ? colors.surfaceAlt : emoji ? colors.surfaceAlt : background,
           },
         ]}
       >
@@ -51,12 +71,16 @@ export const Avatar = memo(function Avatar({ path, name, id, size = 48, ring = f
             cachePolicy="memory-disk"
             accessibilityIgnoresInvertColors
           />
+        ) : emoji ? (
+          <AppText style={{ fontSize: size * 0.5, lineHeight: size * 0.62 }} allowFontScaling={false}>
+            {emoji}
+          </AppText>
         ) : group && !name ? (
-          <Ionicons name="people" size={size * 0.45} color="#FFF7E8" />
+          <Ionicons name="people" size={size * 0.45} color={foreground} />
         ) : (
           <AppText
-            style={{ fontFamily: fontAssets.display, fontSize: size * 0.42, lineHeight: size * 0.5 }}
-            color="#FFF7E8"
+            style={{ fontFamily: fontAssets.bodySemiBold, fontSize: size * 0.38, lineHeight: size * 0.48 }}
+            color={foreground}
             allowFontScaling={false}
           >
             {group ? initials(name).slice(0, 1) : initials(name)}

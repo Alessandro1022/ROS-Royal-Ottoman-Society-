@@ -102,7 +102,7 @@ export default function SignUpScreen() {
   if (settings.isPending) {
     return (
       <AuthScaffold title={t('auth.signUpTitle')}>
-        <ActivityIndicator color={colors.gold} />
+        <ActivityIndicator color={colors.primary} />
       </AuthScaffold>
     );
   }

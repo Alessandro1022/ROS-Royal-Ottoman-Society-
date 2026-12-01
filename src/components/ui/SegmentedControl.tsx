@@ -31,7 +31,7 @@ export function SegmentedControl<T extends string>({ value, options, onChange }:
             }}
             style={[
               styles.option,
-              selected && { backgroundColor: colors.surface, borderColor: colors.gold, borderWidth: 1 },
+              selected && { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1 },
             ]}
           >
             <AppText variant="label" color={selected ? colors.primary : colors.textMuted} numberOfLines={1}>

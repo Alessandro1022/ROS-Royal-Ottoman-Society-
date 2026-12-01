@@ -27,7 +27,7 @@ export const CommentRow = memo(function CommentRow({ comment, onLongPress, onPre
       onLongPress={() => onLongPress(comment)}
       delayLongPress={300}
       style={styles.row}
-      accessibilityHint="Håll inne för fler val"
+      accessibilityHint={t('a11y.moreOptions')}
     >
       <Pressable onPress={() => onPressAuthor(comment.author_id)} accessibilityLabel={name}>
         <Avatar path={comment.author?.avatar_path} name={name} id={comment.author_id} size={34} />

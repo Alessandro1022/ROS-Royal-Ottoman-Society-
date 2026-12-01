@@ -42,7 +42,7 @@ export default function AdminScreen() {
   const stats = useQuery({ queryKey: queryKeys.adminStats, queryFn: fetchAdminStats, enabled: isStaff });
   const settings = useQuery({ queryKey: queryKeys.publicSettings, queryFn: fetchPublicSettings });
 
-  if (!isStaff) return <EmptyState title={t('errors.notAllowed')} />;
+  if (!isStaff) return <EmptyState title={t('errors.notAllowed')} icon="lock-closed-outline" />;
 
   const saveSettings = async (next: PublicSettings) => {
     queryClient.setQueryData(queryKeys.publicSettings, next);
@@ -62,7 +62,7 @@ export default function AdminScreen() {
     <Screen
       scroll
       pattern
-      refreshControl={<RefreshControl refreshing={stats.isRefetching} onRefresh={() => void stats.refetch()} tintColor={colors.gold} />}
+      refreshControl={<RefreshControl refreshing={stats.isRefetching} onRefresh={() => void stats.refetch()} tintColor={colors.primary} />}
     >
       <View style={styles.hero}>
         <StarMedallion size={56} />

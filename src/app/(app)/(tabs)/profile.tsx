@@ -2,11 +2,9 @@ import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { OrnamentDivider } from '@/components/ottoman/OrnamentDivider';
 import { AppText } from '@/components/ui/AppText';
 import { Avatar } from '@/components/ui/Avatar';
 import { RoleBadge } from '@/components/ui/Badge';
-import { Card } from '@/components/ui/Card';
 import { ListRow } from '@/components/ui/ListRow';
 import { Screen } from '@/components/ui/Screen';
 import { Section } from '@/components/ui/Section';
@@ -35,8 +33,8 @@ export default function ProfileScreen() {
   if (!profile) return null;
 
   return (
-    <Screen scroll pattern>
-      <Card accent style={styles.card}>
+    <Screen scroll>
+      <View style={styles.card}>
         <Avatar path={profile.avatar_path} name={profile.display_name} id={profile.id} size={96} ring />
         <View style={styles.identity}>
           <AppText variant="title" align="center">
@@ -52,11 +50,10 @@ export default function ProfileScreen() {
             {profile.bio}
           </AppText>
         ) : null}
-        <OrnamentDivider style={styles.divider} />
         <AppText variant="caption" tone="subtle">
           {t('members.memberSince', { date: formatDate(profile.created_at, locale) })}
         </AppText>
-      </Card>
+      </View>
 
       <Section>
         <ListRow icon="create-outline" title={t('profile.edit')} onPress={() => router.push('/settings/edit-profile')} divider={false} />
@@ -94,13 +91,11 @@ const styles = StyleSheet.create({
   card: {
     alignItems: 'center',
     gap: spacing.md,
-    paddingVertical: spacing.xl,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.lg,
   },
   identity: {
     alignItems: 'center',
     gap: spacing.xs,
-  },
-  divider: {
-    width: 160,
   },
 });

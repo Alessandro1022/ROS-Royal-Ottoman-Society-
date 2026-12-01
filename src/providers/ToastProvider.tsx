@@ -32,7 +32,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const [toast, setToast] = useState<ToastState | null>(null);
-  const opacity = useRef(new Animated.Value(0)).current;
+  const [opacity] = useState(() => new Animated.Value(0));
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const hide = useCallback(() => {
@@ -54,7 +54,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(() => ({ show }), [show]);
-  const accent = toast?.kind === 'error' ? colors.danger : toast?.kind === 'success' ? colors.success : colors.gold;
+  const accent = toast?.kind === 'error' ? colors.danger : toast?.kind === 'success' ? colors.success : colors.iznik;
 
   return (
     <ToastContext.Provider value={value}>

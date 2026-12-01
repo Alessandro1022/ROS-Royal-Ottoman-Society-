@@ -19,10 +19,10 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
 
   return (
     <View style={styles.root}>
-      <Text style={styles.title}>Något gick fel · Something went wrong</Text>
-      <Text style={styles.body}>{__DEV__ ? error.message : 'Försök igen. Try again.'}</Text>
+      <Text style={styles.title}>Something went wrong</Text>
+      <Text style={styles.body}>{__DEV__ ? error.message : 'Please try again.'}</Text>
       <Pressable onPress={retry} style={styles.button} accessibilityRole="button">
-        <Text style={styles.buttonText}>Försök igen</Text>
+        <Text style={styles.buttonText}>Try again</Text>
       </Pressable>
     </View>
   );

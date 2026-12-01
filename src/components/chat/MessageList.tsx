@@ -1,7 +1,6 @@
 import { useCallback, useMemo } from 'react';
 import { ActivityIndicator, FlatList, StyleSheet, useWindowDimensions, View, type ListRenderItem } from 'react-native';
 
-import { OrnamentDivider } from '@/components/ottoman/OrnamentDivider';
 import { AppText } from '@/components/ui/AppText';
 import { useI18n } from '@/providers/I18nProvider';
 import { useTheme } from '@/providers/ThemeProvider';
@@ -92,10 +91,9 @@ export function MessageList({
   );
 
   const footer = loadingMore ? (
-    <ActivityIndicator color={colors.gold} style={styles.loader} />
+    <ActivityIndicator color={colors.primary} style={styles.loader} />
   ) : !hasMore && messages.length > 0 ? (
     <View style={styles.start}>
-      <OrnamentDivider style={styles.ornament} />
       <AppText variant="caption" tone="subtle" align="center">
         {t('chat.startOfConversation')}
       </AppText>

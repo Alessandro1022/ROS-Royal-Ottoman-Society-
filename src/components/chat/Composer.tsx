@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View, type TextInputInstance } from 'react-native';
+import { forwardRef, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
+import { Platform, Pressable, StyleSheet, TextInput, View, type TextInputInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/ui/AppText';
@@ -14,6 +14,9 @@ import { fontAssets, spacing } from '@/theme';
 import type { Message } from '@/types/models';
 import { LIMITS } from '@/utils/validation';
 import { oneLine } from '@/utils/text';
+
+const MAX_INPUT_HEIGHT = 130;
+const IS_WEB = Platform.OS === 'web';
 
 export interface ComposerHandle {
   focus: () => void;
@@ -48,6 +51,16 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
     focus: () => inputRef.current?.focus(),
     setText: (value: string) => setText(value),
   }));
+
+  // På webben är fältet en <textarea>: börja på en rad och väx med texten
+  // (upp till MAX_INPUT_HEIGHT), som i WhatsApp. I mobilen sköter RN det själv.
+  useLayoutEffect(() => {
+    if (!IS_WEB) return;
+    const node = inputRef.current as unknown as HTMLTextAreaElement | null;
+    if (!node?.style) return;
+    node.style.height = 'auto';
+    node.style.height = `${Math.min(node.scrollHeight, MAX_INPUT_HEIGHT)}px`;
+  }, [text, disabled]);
 
   const canSend = text.trim().length > 0;
   const bottomPadding = keyboardVisible ? spacing.sm : Math.max(insets.bottom, spacing.sm);
@@ -94,7 +107,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
       {contextBar}
       <View style={styles.row}>
         {!editing ? <IconButton name="add-circle-outline" label={t('chat.library')} onPress={onAttach} size={26} /> : <View style={styles.spacer} />}
-        <View style={[styles.inputBox, { backgroundColor: colors.input, borderColor: colors.border }]}>
+        <View style={[styles.inputBox, { backgroundColor: colors.input, borderColor: 'transparent' }]}>
           <TextInput
             ref={inputRef}
             value={text}
@@ -104,9 +117,10 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
             }}
             placeholder={t('chat.placeholder')}
             placeholderTextColor={colors.placeholder}
-            selectionColor={colors.gold}
+            selectionColor={colors.primary}
             cursorColor={colors.primary}
             multiline
+            rows={IS_WEB ? 1 : undefined}
             maxLength={LIMITS.message}
             onKeyPress={enterToSubmit(submit)}
             style={[styles.input, { color: colors.text }]}
@@ -122,7 +136,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
             styles.send,
             {
               backgroundColor: canSend ? (pressed ? colors.primaryPressed : colors.primary) : colors.surfaceAlt,
-              borderColor: canSend ? colors.gold : colors.border,
+              borderColor: 'transparent',
             },
           ]}
         >
@@ -145,9 +159,10 @@ function ContextBar({
   onClose: () => void;
 }) {
   const { colors } = useTheme();
+  const { t } = useI18n();
   return (
-    <View style={[styles.context, { borderLeftColor: colors.gold, backgroundColor: colors.surfaceAlt }]}>
-      <Ionicons name={icon} size={18} color={colors.gold} />
+    <View style={[styles.context, { borderLeftColor: colors.primary, backgroundColor: colors.surfaceAlt }]}>
+      <Ionicons name={icon} size={18} color={colors.primary} />
       <View style={styles.contextText}>
         <AppText variant="captionStrong" tone="primary" numberOfLines={1}>
           {title}
@@ -156,7 +171,7 @@ function ContextBar({
           {body}
         </AppText>
       </View>
-      <IconButton name="close" label="Avbryt" size={18} onPress={onClose} color={colors.textMuted} />
+      <IconButton name="close" label={t('common.cancel')} size={18} onPress={onClose} color={colors.textMuted} />
     </View>
   );
 }
@@ -188,7 +203,7 @@ const styles = StyleSheet.create({
     fontFamily: fontAssets.body,
     fontSize: 16,
     lineHeight: 21,
-    maxHeight: 130,
+    maxHeight: MAX_INPUT_HEIGHT,
     paddingTop: 10,
     paddingBottom: 10,
   },

@@ -14,6 +14,7 @@ import { OfflineBanner } from '@/components/ui/OfflineBanner';
 import { Sheet, SheetAction } from '@/components/ui/Sheet';
 import { EmptyState, ErrorView, LoadingView } from '@/components/ui/States';
 import { useBlocks } from '@/hooks/useBlocks';
+import { useConversationSettings } from '@/hooks/useCommunity';
 import { useConversation, useMembers } from '@/hooks/useConversation';
 import { useConversationChannel } from '@/hooks/useConversationChannel';
 import { useMarkRead } from '@/hooks/useMarkRead';
@@ -29,7 +30,7 @@ import { useI18n } from '@/providers/I18nProvider';
 import { useTheme } from '@/providers/ThemeProvider';
 import { useToast } from '@/providers/ToastProvider';
 import type { Message } from '@/types/models';
-import { formatLastSeen, isOnline } from '@/utils/format';
+import { formatLastSeen, formatMemberCount, isOnline } from '@/utils/format';
 import { othersReadUntil } from '@/utils/messages';
 import { afterSheetClose } from '@/lib/ui';
 
@@ -46,6 +47,7 @@ export default function ChatScreen() {
   const conversation = useConversation(conversationId);
   const members = useMembers(conversationId);
   const info = conversation.data;
+  const settings = useConversationSettings(conversationId);
   const messagesQuery = useMessages(conversationId, info?.cleared_at, !!info);
   const { messages } = messagesQuery;
 
@@ -66,7 +68,8 @@ export default function ChatScreen() {
   const composerRef = useRef<ComposerHandle>(null);
   const [replyTo, setReplyTo] = useState<Message | null>(null);
   const [editing, setEditing] = useState<Message | null>(null);
-  const [selected, setSelected] = useState<Message | null>(null);
+  const [selected, setSelected] = useState<{ message: Message; openedAt: number } | null>(null);
+  const openActions = useCallback((message: Message) => setSelected({ message, openedAt: Date.now() }), []);
   const [attachOpen, setAttachOpen] = useState(false);
 
   // Namn för en avsändare: null om personen inte (längre) är känd här.
@@ -91,15 +94,16 @@ export default function ChatScreen() {
 
   const blockedByMe = !!otherId && blockedIds.has(otherId);
   const otherGone = !isGroup && !!info && !info.other_user_id;
-  const canWrite = !!info && !blockedByMe && !otherGone;
-
   const myRole = info?.my_role;
   const canModerate = isStaff || (isGroup && myRole === 'admin');
+  // Kanaler: bara gruppens administratörer och appens personal skriver.
+  const channelLocked = isGroup && settings.data?.admins_only === true && !canModerate;
+  const canWrite = !!info && !blockedByMe && !otherGone && !channelLocked;
 
   const subtitle = useMemo(() => {
     const typingText = typingLabel(typing, t);
     if (typingText) return { text: typingText, highlight: true };
-    if (isGroup) return { text: t('chat.members', { count: info?.member_count ?? 0 }), highlight: false };
+    if (isGroup) return { text: formatMemberCount(info?.member_count ?? 0, locale, t), highlight: false };
     if (lastSeen.data) return { text: formatLastSeen(lastSeen.data, locale, t), highlight: isOnline(lastSeen.data) };
     return { text: info?.other_username ? `@${info.other_username}` : '', highlight: false };
   }, [info, isGroup, lastSeen.data, locale, t, typing]);
@@ -195,7 +199,7 @@ export default function ChatScreen() {
             onLoadMore={() => void messagesQuery.fetchNextPage()}
             nameOf={nameOf}
             lookupName={lookupName}
-            onLongPress={setSelected}
+            onLongPress={openActions}
             onOpenImage={openImage}
             onRetry={retry}
             onToggleReaction={(message, emoji) => void actions.react(message, emoji)}
@@ -210,7 +214,7 @@ export default function ChatScreen() {
         editing={editing}
         replyName={replyTo ? nameOf(replyTo.sender_id) : ''}
         disabled={!canWrite}
-        disabledReason={blockedByMe ? t('members.blocked') : undefined}
+        disabledReason={blockedByMe ? t('members.blocked') : channelLocked ? t('community.adminsOnly') : undefined}
         onSend={handleSend}
         // Webbläsarens filväljare erbjuder både kamera och bildbibliotek själv.
         onAttach={() => (Platform.OS === 'web' ? void attach('library') : setAttachOpen(true))}
@@ -220,7 +224,8 @@ export default function ChatScreen() {
       />
 
       <MessageActionsSheet
-        message={selected}
+        message={selected?.message ?? null}
+        openedAt={selected?.openedAt ?? 0}
         myId={userId}
         canModerate={canModerate}
         canWrite={canWrite}

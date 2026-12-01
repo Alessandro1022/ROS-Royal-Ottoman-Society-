@@ -9,7 +9,8 @@
     <!-- Members only: keep the app out of search engines. -->
     <meta name="robots" content="noindex, nofollow" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#8E1B2C" />
+    <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0B1220" media="(prefers-color-scheme: dark)" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="ROS" />
     <link rel="manifest" href="/manifest.json" />
@@ -24,16 +25,24 @@
       body {
         margin: 0;
         overflow: hidden;
-        background-color: #f5eedf;
+        background-color: #ffffff;
       }
       #root {
         display: flex;
         height: 100%;
         flex: 1;
       }
+      body {
+        -webkit-tap-highlight-color: transparent;
+      }
+      /* Textfälten visar fokus själva (färgad ram eller markören) – ingen fyrkant runt dem. */
+      input:focus,
+      textarea:focus {
+        outline: none;
+      }
       @media (prefers-color-scheme: dark) {
         body {
-          background-color: #0e1424;
+          background-color: #0b1220;
         }
       }
     </style>
@@ -48,8 +57,8 @@
         align-items: center;
         justify-content: center;
         gap: 20px;
-        background-color: #f5eedf;
-        color: #8e1b2c;
+        background-color: #ffffff;
+        color: #9e1b32;
         font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
         transition: opacity 0.35s ease;
         /* Säkerhetsnät: göm skärmen även om appen aldrig hinner signalera. */
@@ -82,8 +91,8 @@
       }
       @media (prefers-color-scheme: dark) {
         #ros-boot {
-          background-color: #0e1424;
-          color: #f3e9d6;
+          background-color: #0b1220;
+          color: #eef1f6;
         }
         #ros-boot .ros-star-outer {
           fill: #d6b060;

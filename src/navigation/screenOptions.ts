@@ -13,7 +13,7 @@ export function useStackScreenOptions() {
       headerTransparent: false,
       headerStyle: { backgroundColor: colors.surface },
       headerTintColor: colors.primary,
-      headerTitleStyle: { fontFamily: fontAssets.display, fontSize: 21, color: colors.text },
+      headerTitleStyle: { fontFamily: fontAssets.bodySemiBold, fontSize: 17, color: colors.text },
       headerBackTitleStyle: { fontFamily: fontAssets.body },
       headerShadowVisible: false,
       headerBackButtonDisplayMode: 'minimal' as const,
@@ -39,7 +39,7 @@ export function useNavigationTheme(): Theme {
         card: colors.surface,
         text: colors.text,
         border: colors.border,
-        notification: colors.gold,
+        notification: colors.primary,
       },
     };
   }, [colors, scheme]);

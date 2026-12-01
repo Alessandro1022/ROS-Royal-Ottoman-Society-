@@ -98,7 +98,7 @@ export default function AdminMembersScreen() {
             <TextField value={query} onChangeText={setQuery} placeholder={t('members.searchPlaceholder')} icon="search" autoCapitalize="none" autoCorrect={false} />
           </View>
         }
-        ListEmptyComponent={members.isPending ? <ActivityIndicator color={colors.gold} style={styles.loader} /> : <EmptyState title={t('members.empty')} />}
+        ListEmptyComponent={members.isPending ? <ActivityIndicator color={colors.primary} style={styles.loader} /> : <EmptyState title={t('members.empty')} icon="people-outline" />}
       />
 
       <Sheet visible={!!selected} onClose={() => setSelected(null)} title={selected?.display_name}>

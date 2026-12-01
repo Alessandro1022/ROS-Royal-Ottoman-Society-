@@ -184,3 +184,29 @@ export interface BlockedUser {
   created_at: string;
   profile: MemberCard | null;
 }
+
+/** En offentlig grupp eller kanal i communityn (från list_community_groups). */
+export interface CommunityGroup {
+  conversation_id: string;
+  title: string;
+  description: string;
+  avatar_path: string | null;
+  member_count: number;
+  is_member: boolean;
+  admins_only: boolean;
+  auto_join: boolean;
+  sort_order: number;
+  last_message_at: string | null;
+  last_message_preview: string | null;
+  last_message_kind: string | null;
+  last_message_sender_name: string | null;
+  unread_count: number;
+}
+
+/** Community-inställningar för en grupp. */
+export interface ConversationSettings {
+  is_public: boolean;
+  admins_only: boolean;
+  auto_join: boolean;
+  sort_order: number;
+}

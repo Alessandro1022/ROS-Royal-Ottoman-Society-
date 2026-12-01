@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { IconButton } from '@/components/ui/IconButton';
 import { useSignedUrl } from '@/hooks/useSignedUrl';
 import { BUCKETS, type Bucket } from '@/lib/supabase';
+import { useI18n } from '@/providers/I18nProvider';
 import { layout } from '@/theme';
 
 function toBucket(value?: string): Bucket {
@@ -17,6 +18,7 @@ function toBucket(value?: string): Bucket {
 export default function ImageViewerScreen() {
   const params = useLocalSearchParams<{ bucket?: string; path?: string; local?: string }>();
   const router = useRouter();
+  const { t } = useI18n();
   const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
   const height = window.height;
@@ -62,7 +64,7 @@ export default function ImageViewerScreen() {
       </ScrollView>
       <IconButton
         name="close"
-        label="Stäng"
+        label={t('common.close')}
         onPress={() => router.back()}
         color="#FFF"
         style={[styles.close, { top: insets.top + 8 }]}

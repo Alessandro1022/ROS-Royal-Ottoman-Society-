@@ -12,6 +12,8 @@ import { toTime } from '@/utils/dates';
 
 interface MessageActionsSheetProps {
   message: Message | null;
+  /** När menyn öppnades (ms) – avgör om meddelandet fortfarande går att redigera. */
+  openedAt: number;
   myId: string;
   canModerate: boolean;
   canWrite: boolean;
@@ -26,6 +28,7 @@ interface MessageActionsSheetProps {
 
 export function MessageActionsSheet({
   message,
+  openedAt,
   myId,
   canModerate,
   canWrite,
@@ -44,7 +47,7 @@ export function MessageActionsSheet({
 
   const mine = message.sender_id === myId;
   const deleted = !!message.deleted_at;
-  const canEdit = mine && canWrite && message.kind === 'text' && !deleted && Date.now() - toTime(message.created_at) < EDIT_WINDOW_MS;
+  const canEdit = mine && canWrite && message.kind === 'text' && !deleted && openedAt - toTime(message.created_at) < EDIT_WINDOW_MS;
   const canDelete = !deleted && (mine || canModerate);
   const myReaction = message.reactions.find((r) => r.user_id === myId)?.emoji;
 
@@ -69,7 +72,7 @@ export function MessageActionsSheet({
               }}
               style={[
                 styles.reaction,
-                { backgroundColor: myReaction === emoji ? colors.goldSoft : colors.surfaceAlt, borderColor: myReaction === emoji ? colors.gold : 'transparent' },
+                { backgroundColor: myReaction === emoji ? colors.primarySoft : colors.surfaceAlt, borderColor: myReaction === emoji ? colors.primary : 'transparent' },
               ]}
             >
               <AppText style={styles.emoji} allowFontScaling={false}>

@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+// eslint-disable-next-line import/no-unresolved -- installeras bara när ikonerna ska genereras (se ovan)
 import { Resvg } from '@resvg/resvg-js';
 
 import {

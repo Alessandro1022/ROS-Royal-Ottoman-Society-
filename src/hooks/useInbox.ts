@@ -19,6 +19,9 @@ export function useInbox() {
     const items = query.data ?? [];
     const active = items.filter((item) => !item.archived_at);
     const archived = items.filter((item) => item.archived_at);
+    // Behövs för att se om en tystning har gått ut. Summan räknas om när
+    // inkorgen hämtas, vilket sker minst en gång i minuten.
+    // eslint-disable-next-line react-hooks/purity
     const now = Date.now();
     const unread = active.reduce((sum, item) => {
       const muted = !!item.muted_until && toTime(item.muted_until) > now;

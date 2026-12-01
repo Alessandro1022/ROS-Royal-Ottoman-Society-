@@ -16,10 +16,10 @@ export function CountBadge({ count, muted = false }: CountBadgeProps) {
   const label = count > 99 ? '99+' : String(count);
   return (
     <View
-      style={[styles.count, { backgroundColor: muted ? colors.textSubtle : colors.gold }]}
+      style={[styles.count, { backgroundColor: muted ? colors.textSubtle : colors.primary }]}
       accessibilityLabel={`${count}`}
     >
-      <AppText style={styles.countText} color={muted ? colors.surface : colors.onGold} allowFontScaling={false}>
+      <AppText style={styles.countText} color={muted ? colors.surface : colors.onPrimary} allowFontScaling={false}>
         {label}
       </AppText>
     </View>

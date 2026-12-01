@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
@@ -9,7 +9,7 @@ import { useTheme } from '@/providers/ThemeProvider';
 import { spacing } from '@/theme';
 
 function Dot({ delay, color }: { delay: number; color: string }) {
-  const value = useRef(new Animated.Value(0.3)).current;
+  const [value] = useState(() => new Animated.Value(0.3));
 
   useEffect(() => {
     const animation = Animated.loop(
@@ -42,9 +42,9 @@ export function TypingIndicator({ users }: { users: TypingUser[] }) {
   return (
     <View style={styles.row} accessibilityLiveRegion="polite">
       <View style={[styles.bubble, { backgroundColor: colors.bubbleTheirs, borderColor: colors.border }]}>
-        <Dot delay={0} color={colors.gold} />
-        <Dot delay={160} color={colors.gold} />
-        <Dot delay={320} color={colors.gold} />
+        <Dot delay={0} color={colors.textSubtle} />
+        <Dot delay={160} color={colors.textSubtle} />
+        <Dot delay={320} color={colors.textSubtle} />
       </View>
       <AppText variant="caption" tone="muted" numberOfLines={1}>
         {label}
