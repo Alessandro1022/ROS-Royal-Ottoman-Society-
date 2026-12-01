@@ -11,7 +11,8 @@ import { useI18n } from '@/providers/I18nProvider';
 import { layout } from '@/theme';
 
 function toBucket(value?: string): Bucket {
-  return value === BUCKETS.postMedia ? BUCKETS.postMedia : BUCKETS.chatMedia;
+  if (value === BUCKETS.postMedia || value === BUCKETS.aiMedia) return value;
+  return BUCKETS.chatMedia;
 }
 
 /** Helskärmsvisning av en bild med nypzoom (iOS) och stängknapp. */

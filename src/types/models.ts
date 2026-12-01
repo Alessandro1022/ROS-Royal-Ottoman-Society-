@@ -250,5 +250,18 @@ export interface AiMessage {
   id: string;
   role: 'user' | 'assistant';
   content: string;
+  /** Bild som medlemmen skickade (bucket ai-media). */
+  image_path: string | null;
   created_at: string;
+}
+
+/** En chatt med AI:n i listan, med en kort förhandsvisning av senaste meddelandet. */
+export interface AiConversation {
+  id: string;
+  title: string;
+  created_at: string;
+  updated_at: string;
+  preview: string;
+  preview_role: 'user' | 'assistant';
+  has_image: boolean;
 }

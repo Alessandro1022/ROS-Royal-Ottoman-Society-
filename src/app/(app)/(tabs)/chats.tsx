@@ -12,6 +12,7 @@ import { OfflineBanner } from '@/components/ui/OfflineBanner';
 import { Sheet, SheetAction } from '@/components/ui/Sheet';
 import { EmptyState, ErrorView, LoadingView } from '@/components/ui/States';
 import { SearchBar } from '@/components/ui/SearchBar';
+import { TabScreen } from '@/components/ui/TabScreen';
 import { useInbox } from '@/hooks/useInbox';
 import { confirmAction } from '@/lib/dialogs';
 import { errorKey } from '@/lib/errors';
@@ -81,99 +82,114 @@ export default function ChatsScreen() {
     }
   };
 
-  if (inbox.isPending) return <LoadingView />;
-  if (inbox.isError && !inbox.data) return <ErrorView error={inbox.error} onRetry={() => void inbox.refetch()} />;
+  const title = t('tabs.chats');
+  if (inbox.isPending) {
+    return (
+      <TabScreen title={title}>
+        <LoadingView />
+      </TabScreen>
+    );
+  }
+  if (inbox.isError && !inbox.data) {
+    return (
+      <TabScreen title={title}>
+        <ErrorView error={inbox.error} onRetry={() => void inbox.refetch()} />
+      </TabScreen>
+    );
+  }
 
   const now = new Date().toISOString();
 
   return (
-    <View style={styles.root}>
-      <OfflineBanner />
-      <FlatList
-        data={list}
-        keyExtractor={(item) => item.conversation_id}
-        renderItem={({ item }) => <ChatListItem item={item} myId={userId} onPress={open} onLongPress={setSelected} />}
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} colors={[colors.primary]} />}
-        ListHeaderComponent={
-          <View style={styles.header}>
-            <SearchBar value={query} onChangeText={setQuery} placeholder={t('chats.searchPlaceholder')} />
-            <FilterChips
-              value={filter}
-              onChange={setFilter}
-              chips={[
-                { value: 'all', label: t('chats.filterAll') },
-                { value: 'unread', label: t('chats.filterUnread'), count: unreadChats },
-                { value: 'groups', label: t('chats.filterGroups') },
-              ]}
-            />
-            {inbox.archived.length > 0 || showArchived ? (
-              <Pressable
-                onPress={() => setShowArchived((v) => !v)}
-                style={({ pressed }) => [styles.archivedRow, { opacity: pressed ? 0.6 : 1 }]}
-                accessibilityRole="button"
-              >
-                <Ionicons name={showArchived ? 'arrow-back' : 'archive-outline'} size={20} color={colors.textMuted} />
-                <AppText variant="bodyStrong" style={styles.archivedLabel}>
-                  {showArchived ? t('chats.hideArchived') : t('chats.showArchived', { count: inbox.archived.length })}
-                </AppText>
-              </Pressable>
-            ) : null}
-          </View>
-        }
-        ListEmptyComponent={
-          <EmptyState
-            icon="chatbubbles-outline"
-            title={t('chats.emptyTitle')}
-            body={t('chats.emptyBody')}
-            actionLabel={t('chats.newChat')}
-            onAction={() => router.push('/new-chat')}
-          />
-        }
-        contentContainerStyle={list.length === 0 ? styles.emptyContent : styles.listContent}
-      />
-
-      <Fab icon="add" label={t('chats.newChat')} onPress={() => router.push('/new-chat')} />
-
-      <Sheet visible={!!selected} onClose={() => setSelected(null)} title={selected ? conversationTitle(selected, deletedLabel) : undefined}>
-        {selected ? (
-          <>
-            <SheetAction
-              icon={selected.pinned_at ? 'pin-outline' : 'pin'}
-              label={selected.pinned_at ? t('chats.unpin') : t('chats.pin')}
-              onPress={() => void setFlags(selected, { pinned_at: selected.pinned_at ? null : now })}
-            />
-            <SheetAction
-              icon={selected.archived_at ? 'archive-outline' : 'archive'}
-              label={selected.archived_at ? t('chats.unarchive') : t('chats.archive')}
-              onPress={() => void setFlags(selected, { archived_at: selected.archived_at ? null : now })}
-            />
-            {selected.kind === 'direct' ? (
-              <SheetAction
-                icon="trash-outline"
-                label={t('conversation.delete')}
-                destructive
-                onPress={() => {
-                  const item = selected;
-                  setSelected(null);
-                  afterSheetClose(() =>
-                    confirmAction({
-                      title: t('conversation.delete'),
-                      message: t('conversation.deleteConfirm'),
-                      cancelLabel: t('common.cancel'),
-                      confirmLabel: t('common.delete'),
-                      destructive: true,
-                      onConfirm: () => void remove(item),
-                    }),
-                  );
-                }}
+    <TabScreen title={title}>
+      <View style={styles.root}>
+        <OfflineBanner />
+        <FlatList
+          data={list}
+          keyExtractor={(item) => item.conversation_id}
+          renderItem={({ item }) => <ChatListItem item={item} myId={userId} onPress={open} onLongPress={setSelected} />}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} colors={[colors.primary]} />}
+          ListHeaderComponent={
+            <View style={styles.header}>
+              <SearchBar value={query} onChangeText={setQuery} placeholder={t('chats.searchPlaceholder')} />
+              <FilterChips
+                value={filter}
+                onChange={setFilter}
+                chips={[
+                  { value: 'all', label: t('chats.filterAll') },
+                  { value: 'unread', label: t('chats.filterUnread'), count: unreadChats },
+                  { value: 'groups', label: t('chats.filterGroups') },
+                ]}
               />
-            ) : null}
-          </>
-        ) : null}
-      </Sheet>
-    </View>
+              {inbox.archived.length > 0 || showArchived ? (
+                <Pressable
+                  onPress={() => setShowArchived((v) => !v)}
+                  style={({ pressed }) => [styles.archivedRow, { opacity: pressed ? 0.6 : 1 }]}
+                  accessibilityRole="button"
+                >
+                  <Ionicons name={showArchived ? 'arrow-back' : 'archive-outline'} size={20} color={colors.textMuted} />
+                  <AppText variant="bodyStrong" style={styles.archivedLabel}>
+                    {showArchived ? t('chats.hideArchived') : t('chats.showArchived', { count: inbox.archived.length })}
+                  </AppText>
+                </Pressable>
+              ) : null}
+            </View>
+          }
+          ListEmptyComponent={
+            <EmptyState
+              icon="chatbubbles-outline"
+              title={t('chats.emptyTitle')}
+              body={t('chats.emptyBody')}
+              actionLabel={t('chats.newChat')}
+              onAction={() => router.push('/new-chat')}
+            />
+          }
+          contentContainerStyle={list.length === 0 ? styles.emptyContent : styles.listContent}
+        />
+
+        <Fab icon="add" label={t('chats.newChat')} onPress={() => router.push('/new-chat')} />
+
+        <Sheet visible={!!selected} onClose={() => setSelected(null)} title={selected ? conversationTitle(selected, deletedLabel) : undefined}>
+          {selected ? (
+            <>
+              <SheetAction
+                icon={selected.pinned_at ? 'pin-outline' : 'pin'}
+                label={selected.pinned_at ? t('chats.unpin') : t('chats.pin')}
+                onPress={() => void setFlags(selected, { pinned_at: selected.pinned_at ? null : now })}
+              />
+              <SheetAction
+                icon={selected.archived_at ? 'archive-outline' : 'archive'}
+                label={selected.archived_at ? t('chats.unarchive') : t('chats.archive')}
+                onPress={() => void setFlags(selected, { archived_at: selected.archived_at ? null : now })}
+              />
+              {selected.kind === 'direct' ? (
+                <SheetAction
+                  icon="trash-outline"
+                  label={t('conversation.delete')}
+                  destructive
+                  onPress={() => {
+                    const item = selected;
+                    setSelected(null);
+                    afterSheetClose(() =>
+                      confirmAction({
+                        title: t('conversation.delete'),
+                        message: t('conversation.deleteConfirm'),
+                        cancelLabel: t('common.cancel'),
+                        confirmLabel: t('common.delete'),
+                        destructive: true,
+                        onConfirm: () => void remove(item),
+                      }),
+                    );
+                  }}
+                />
+              ) : null}
+            </>
+          ) : null}
+        </Sheet>
+      </View>
+    </TabScreen>
   );
 }
 

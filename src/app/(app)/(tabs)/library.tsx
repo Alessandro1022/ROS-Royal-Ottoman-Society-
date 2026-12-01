@@ -7,12 +7,15 @@ import { ArticleCard } from '@/components/library/ArticleCard';
 import { CATEGORY_META } from '@/components/library/categories';
 import { AppText } from '@/components/ui/AppText';
 import { FilterChips } from '@/components/ui/FilterChips';
+import { IconButton } from '@/components/ui/IconButton';
 import { SearchBar } from '@/components/ui/SearchBar';
 import { SetupNotice } from '@/components/ui/SetupNotice';
 import { EmptyState, ErrorView, LoadingView } from '@/components/ui/States';
+import { TabScreen } from '@/components/ui/TabScreen';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useArticles } from '@/hooks/useLibrary';
 import { isMissingBackend } from '@/lib/errors';
+import { useAuth } from '@/providers/AuthProvider';
 import { useI18n } from '@/providers/I18nProvider';
 import { useTheme } from '@/providers/ThemeProvider';
 import { radius, spacing } from '@/theme';
@@ -25,6 +28,7 @@ export default function LibraryScreen() {
   const router = useRouter();
   const { t } = useI18n();
   const { colors } = useTheme();
+  const { isStaff } = useAuth();
   const [filter, setFilter] = useState<Filter>('all');
   const [search, setSearch] = useState('');
   const debounced = useDebouncedValue(search, 300);
@@ -49,15 +53,29 @@ export default function LibraryScreen() {
 
   const setupNeeded = articles.isError && isMissingBackend(articles.error);
 
-  if (articles.isPending) return <LoadingView />;
+  const title = t('tabs.library');
+  const newButton = isStaff ? (
+    <IconButton name="create-outline" label={t('library.newArticle')} onPress={() => router.push('/edit-article')} />
+  ) : null;
+  if (articles.isPending) {
+    return (
+      <TabScreen title={title} right={newButton}>
+        <LoadingView />
+      </TabScreen>
+    );
+  }
   if (articles.isError && !articles.data && !setupNeeded) {
-    return <ErrorView error={articles.error} onRetry={() => void articles.refetch()} />;
+    return (
+      <TabScreen title={title} right={newButton}>
+        <ErrorView error={articles.error} onRetry={() => void articles.refetch()} />
+      </TabScreen>
+    );
   }
 
   const header = (
     <View style={styles.header}>
       <Pressable
-        onPress={() => router.push('/ask-ai')}
+        onPress={() => router.push('/ai/new')}
         accessibilityRole="button"
         accessibilityLabel={t('ai.title')}
         style={({ pressed }) => [styles.aiCard, { backgroundColor: colors.primary, opacity: pressed ? 0.9 : 1 }]}
@@ -92,23 +110,25 @@ export default function LibraryScreen() {
   const searching = debounced.trim().length > 0 || filter !== 'all';
 
   return (
-    <FlatList
-      data={setupNeeded ? [] : articles.data ?? []}
-      keyExtractor={(item) => item.id}
-      renderItem={({ item }) => <ArticleCard article={item} onPress={open} />}
-      ItemSeparatorComponent={() => <View style={styles.separator} />}
-      ListHeaderComponent={header}
-      ListEmptyComponent={
-        setupNeeded ? undefined : searching ? (
-          <EmptyState icon="search-outline" title={t('library.noResults')} />
-        ) : (
-          <EmptyState icon="book-outline" title={t('library.emptyTitle')} body={t('library.emptyBody')} />
-        )
-      }
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} colors={[colors.primary]} />}
-      contentContainerStyle={styles.content}
-      keyboardShouldPersistTaps="handled"
-    />
+    <TabScreen title={title} right={newButton}>
+      <FlatList
+        data={setupNeeded ? [] : articles.data ?? []}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => <ArticleCard article={item} onPress={open} />}
+        ItemSeparatorComponent={() => <View style={styles.separator} />}
+        ListHeaderComponent={header}
+        ListEmptyComponent={
+          setupNeeded ? undefined : searching ? (
+            <EmptyState icon="search-outline" title={t('library.noResults')} />
+          ) : (
+            <EmptyState icon="book-outline" title={t('library.emptyTitle')} body={t('library.emptyBody')} />
+          )
+        }
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} colors={[colors.primary]} />}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+      />
+    </TabScreen>
   );
 }
 

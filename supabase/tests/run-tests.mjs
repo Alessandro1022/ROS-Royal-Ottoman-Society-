@@ -451,23 +451,81 @@ async function main() {
   const staffDelete = await as(A, 'delete from public.articles where id = $1 returning id', [article.id]);
   ok(staffDelete.rows.length === 1, 'admin raderar artikeln');
 
-  console.log('• AI-historik');
-  await admin.query(`insert into public.ai_messages (user_id, role, content) values ($1, 'user', 'Vem var Sinan?'), ($1, 'assistant', 'En arkitekt.')`, [B]);
-  const ownAi = await as(B, 'select count(*)::int n from public.ai_messages');
-  ok(ownAi.rows[0].n === 2, 'medlemmen ser sin egen AI-historik');
-  const otherAi = await as(E, 'select count(*)::int n from public.ai_messages');
-  ok(otherAi.rows[0].n === 0, 'andra ser inte historiken');
-  const forgedAi = await fails(B, `insert into public.ai_messages (user_id, role, content) values ($1, 'assistant', 'Fejksvar')`, [B]);
+  console.log('• AI-chattar');
+  const chatB1 = (await admin.query(`insert into public.ai_conversations (user_id, title, updated_at) values ($1, 'Vem var Sinan?', now() - interval '1 hour') returning id`, [B])).rows[0].id;
+  const chatB2 = (await admin.query(`insert into public.ai_conversations (user_id, title) values ($1, '') returning id`, [B])).rows[0].id;
+  await admin.query(
+    `insert into public.ai_messages (conversation_id, user_id, role, content, created_at) values
+       ($1, $2, 'user', 'Vem var Sinan?', now() - interval '61 minutes'),
+       ($1, $2, 'assistant', 'En **arkitekt** under 1500-talet.', now() - interval '60 minutes')`,
+    [chatB1, B],
+  );
+  const imageMsg = await admin
+    .query(`insert into public.ai_messages (conversation_id, user_id, role, content, image_path) values ($1, $2, 'user', '', $3)`, [chatB2, B, `${B}/bild.jpg`])
+    .then(() => null)
+    .catch((e) => e.message);
+  ok(imageMsg === null, 'en fråga med bild får sakna text');
+  const emptyMsg = await admin
+    .query(`insert into public.ai_messages (conversation_id, user_id, role, content) values ($1, $2, 'user', '')`, [chatB2, B])
+    .then(() => null)
+    .catch((e) => e.message);
+  ok(emptyMsg && emptyMsg.includes('ai_messages_content_length'), 'utan bild måste frågan ha text');
+  const foreignImage = await admin
+    .query(`insert into public.ai_messages (conversation_id, user_id, role, content, image_path) values ($1, $2, 'user', 'x', $3)`, [chatB2, B, `${E}/bild.jpg`])
+    .then(() => null)
+    .catch((e) => e.message);
+  ok(foreignImage && foreignImage.includes('ai_messages_image_path_check'), 'bilden måste ligga i avsändarens mapp');
+  await admin.query(`insert into public.ai_messages (conversation_id, user_id, role, content) values ($1, $2, 'assistant', 'Det är Süleymaniye-moskén.')`, [chatB2, B]);
+
+  const listB = await as(B, 'select * from public.list_ai_conversations()');
+  ok(listB.rows.length === 2 && listB.rows[0].id === chatB2, 'medlemmen ser sina chattar, senaste först');
+  ok(listB.rows[0].has_image === true && listB.rows[1].has_image === false, 'listan visar vilka chattar som har bild');
+  ok(listB.rows[1].preview.startsWith('En **arkitekt**') && listB.rows[1].preview_role === 'assistant', 'listan visar senaste meddelandet');
+  const listE = await as(E, 'select * from public.list_ai_conversations()');
+  ok(listE.rows.length === 0, 'andra ser inte chattarna i listan');
+  const otherChats = await as(E, 'select count(*)::int n from public.ai_conversations');
+  const otherMsgs = await as(E, 'select count(*)::int n from public.ai_messages');
+  ok(otherChats.rows[0].n === 0 && otherMsgs.rows[0].n === 0, 'andra kan inte läsa chattar eller meddelanden');
+  const ownMsgs = await as(B, 'select count(*)::int n from public.ai_messages where conversation_id = $1', [chatB1]);
+  ok(ownMsgs.rows[0].n === 2, 'medlemmen läser sin chatt');
+  const forgedAi = await fails(B, `insert into public.ai_messages (conversation_id, user_id, role, content) values ($1, $2, 'assistant', 'Fejksvar')`, [chatB1, B]);
   ok(forgedAi && forgedAi.includes('permission denied'), 'klienten kan inte skriva AI-svar själv');
-  const otherDelete = await as(E, 'delete from public.ai_messages returning id');
-  ok(otherDelete.rows.length === 0, 'andra kan inte radera historiken');
-  const ownDelete = await as(B, 'delete from public.ai_messages where user_id = $1 returning id', [B]);
-  ok(ownDelete.rows.length === 2, 'medlemmen rensar sin historik');
+  const forgedChat = await fails(B, `insert into public.ai_conversations (user_id, title) values ($1, 'x')`, [B]);
+  ok(forgedChat && forgedChat.includes('permission denied'), 'klienten kan inte skapa chattar själv');
+  const renameChat = await fails(B, `update public.ai_conversations set title = 'x' where id = $1`, [chatB1]);
+  ok(renameChat && renameChat.includes('permission denied'), 'klienten kan inte ändra chattar');
+  const otherDelete = await as(E, 'delete from public.ai_conversations returning id');
+  ok(otherDelete.rows.length === 0, 'andra kan inte radera chattarna');
+  const ownDelete = await as(B, 'delete from public.ai_conversations where id = $1 returning id', [chatB1]);
+  const cascade = await admin.query('select count(*)::int n from public.ai_messages where conversation_id = $1', [chatB1]);
+  ok(ownDelete.rows.length === 1 && cascade.rows[0].n === 0, 'medlemmen raderar en chatt med alla meddelanden');
   const anonAi = await fails(null, 'select * from public.ai_messages');
-  ok(anonAi && anonAi.includes('permission denied'), 'anon kan inte läsa AI-historik');
+  const anonChats = await fails(null, 'select * from public.ai_conversations');
+  const anonList = await fails(null, 'select * from public.list_ai_conversations()');
+  ok(
+    [anonAi, anonChats, anonList].every((e) => e && e.includes('permission denied')),
+    'anon kan inte läsa AI-chattar',
+  );
+
+  console.log('• Bilder till AI:n');
+  const aiUpload = await fails(B, `insert into storage.objects (bucket_id, name) values ('ai-media', $1)`, [`${B}/fraga.jpg`]);
+  ok(aiUpload === null, 'medlemmen laddar upp i sin egen mapp');
+  const aiUploadOther = await fails(B, `insert into storage.objects (bucket_id, name) values ('ai-media', $1)`, [`${E}/fraga.jpg`]);
+  ok(aiUploadOther && aiUploadOther.includes('row-level security'), 'inte i någon annans mapp');
+  const aiUploadBanned = await fails(C, `insert into storage.objects (bucket_id, name) values ('ai-media', $1)`, [`${C}/fraga.jpg`]);
+  ok(aiUploadBanned && aiUploadBanned.includes('row-level security'), 'avstängd kan inte ladda upp bilder');
+  const aiRead = await as(B, `select count(*)::int n from storage.objects where bucket_id = 'ai-media'`);
+  const aiReadOther = await as(E, `select count(*)::int n from storage.objects where bucket_id = 'ai-media'`);
+  ok(aiRead.rows[0].n === 1 && aiReadOther.rows[0].n === 0, 'bara ägaren ser bilderna');
+  const aiDeleteOther = await as(E, `delete from storage.objects where bucket_id = 'ai-media' returning name`);
+  ok(aiDeleteOther.rows.length === 0, 'andra kan inte radera bilderna');
+  const aiDelete = await as(B, `delete from storage.objects where bucket_id = 'ai-media' returning name`);
+  ok(aiDelete.rows.length === 1, 'ägaren raderar sina bilder');
+  const aiBucket = await admin.query(`select public from storage.buckets where id = 'ai-media'`);
+  ok(aiBucket.rows[0]?.public === false, 'ai-media är privat');
 
   console.log('• Uppdateringen går att köra igen');
-  for (const f of ['20261201090000_community.sql', '20261201190000_library_ai.sql']) {
+  for (const f of ['20261201090000_community.sql', '20261201190000_library_ai.sql', '20261201210000_ai_chats.sql']) {
     const again = await admin.query(fs.readFileSync(path.join(MIGRATIONS, f), 'utf8')).then(() => null).catch((e) => e.message);
     ok(again === null, `${f} körs en gång till utan fel`, again ?? '');
   }
