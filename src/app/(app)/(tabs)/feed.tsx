@@ -13,11 +13,11 @@ import { confirmAction } from '@/lib/dialogs';
 import { useAuth, useMe } from '@/providers/AuthProvider';
 import { useI18n } from '@/providers/I18nProvider';
 import { useTheme } from '@/providers/ThemeProvider';
-import { spacing } from '@/theme';
+import { radius, spacing } from '@/theme';
 import type { FeedPost } from '@/types/models';
 import { afterSheetClose } from '@/lib/ui';
 
-export default function KahvehaneScreen() {
+export default function FeedScreen() {
   const router = useRouter();
   const { userId } = useMe();
   const { isStaff, profile } = useAuth();
@@ -79,10 +79,10 @@ export default function KahvehaneScreen() {
             onPress={() => router.push('/compose-post')}
             accessibilityRole="button"
             accessibilityLabel={t('feed.compose')}
-            style={({ pressed }) => [styles.composer, { opacity: pressed ? 0.7 : 1 }]}
+            style={({ pressed }) => [styles.composer, { backgroundColor: colors.surface, borderColor: colors.border, opacity: pressed ? 0.8 : 1 }]}
           >
             <Avatar path={profile?.avatar_path} name={profile?.display_name} id={profile?.id} size={40} />
-            <View style={[styles.composerPill, { backgroundColor: colors.input }]}>
+            <View style={[styles.composerPill, { backgroundColor: colors.surfaceAlt }]}>
               <AppText variant="body" tone="subtle" numberOfLines={1}>
                 {t('feed.placeholder')}
               </AppText>
@@ -145,9 +145,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xs,
-    paddingBottom: spacing.lg,
+    marginHorizontal: spacing.lg,
+    marginTop: spacing.xs,
+    marginBottom: spacing.md,
+    padding: spacing.md,
+    borderRadius: radius.lg,
+    borderWidth: StyleSheet.hairlineWidth,
   },
   composerPill: {
     flex: 1,

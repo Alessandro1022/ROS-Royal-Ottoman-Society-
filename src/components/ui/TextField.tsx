@@ -27,7 +27,7 @@ export const TextField = forwardRef<TextInputInstance, TextFieldProps>(function 
   const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(true);
 
-  const borderColor = error ? colors.danger : focused ? colors.primary : 'transparent';
+  const borderColor = error ? colors.danger : focused ? colors.primary : colors.border;
   const isSecure = secureToggle ? hidden : secureTextEntry;
 
   return (
@@ -41,7 +41,7 @@ export const TextField = forwardRef<TextInputInstance, TextFieldProps>(function 
         style={[
           styles.field,
           multiline && styles.multiline,
-          { backgroundColor: colors.input, borderColor, borderWidth: focused || error ? 1.5 : 1 },
+          { backgroundColor: colors.surface, borderColor, borderWidth: focused || error ? 1.5 : 1 },
         ]}
       >
         {icon ? <Ionicons name={icon} size={18} color={colors.textSubtle} style={styles.icon} /> : null}

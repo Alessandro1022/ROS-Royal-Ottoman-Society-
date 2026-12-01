@@ -2,8 +2,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useHeaderHeight } from 'expo-router/react-navigation';
-import { useState } from 'react';
-import { FlatList, KeyboardAvoidingView, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { FlatList, KeyboardAvoidingView, Pressable, StyleSheet, TextInput, View, type TextInputInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { addComment, deleteComment, fetchComments, fetchPost } from '@/api/feed';
@@ -20,7 +20,7 @@ import { errorKey } from '@/lib/errors';
 import { haptics } from '@/lib/haptics';
 import { newId } from '@/lib/ids';
 import { queryKeys } from '@/lib/queryClient';
-import { enterToSubmit } from '@/lib/web';
+import { enterToSubmit, useAutoGrow, WEB_SINGLE_ROW } from '@/lib/web';
 import { useAuth, useMe } from '@/providers/AuthProvider';
 import { useI18n } from '@/providers/I18nProvider';
 import { useTheme } from '@/providers/ThemeProvider';
@@ -45,6 +45,8 @@ export default function PostScreen() {
   const { toggleLike, remove, patchPost } = usePostActions();
 
   const [text, setText] = useState('');
+  const inputRef = useRef<TextInputInstance>(null);
+  useAutoGrow(inputRef, text, 120);
   const [sending, setSending] = useState(false);
   const [selectedComment, setSelectedComment] = useState<PostComment | null>(null);
   const [postMenu, setPostMenu] = useState(false);
@@ -151,15 +153,17 @@ export default function PostScreen() {
         ]}
       >
         <TextInput
+          ref={inputRef}
           value={text}
           onChangeText={setText}
+          rows={WEB_SINGLE_ROW}
           placeholder={t('feed.commentPlaceholder')}
           placeholderTextColor={colors.placeholder}
           selectionColor={colors.primary}
           multiline
           maxLength={LIMITS.comment}
           onKeyPress={enterToSubmit(() => void send())}
-          style={[styles.input, { color: colors.text, backgroundColor: colors.input, borderColor: colors.border }]}
+          style={[styles.input, { color: colors.text, backgroundColor: colors.surface, borderColor: colors.border }]}
           accessibilityLabel={t('feed.commentPlaceholder')}
         />
         <Pressable

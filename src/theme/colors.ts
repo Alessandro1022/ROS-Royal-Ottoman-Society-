@@ -3,6 +3,8 @@
 
 export interface Palette {
   background: string;
+  /** Basfärgen under İznik-mönstret i flikarna. */
+  backdrop: string;
   surface: string;
   surfaceAlt: string;
   surfaceRaised: string;
@@ -46,6 +48,7 @@ export interface Palette {
 
 export const lightPalette: Palette = {
   background: '#FFFFFF',
+  backdrop: '#F3F1EC',
   surface: '#FFFFFF',
   surfaceAlt: '#F2F3F5',
   surfaceRaised: '#FFFFFF',
@@ -88,6 +91,7 @@ export const lightPalette: Palette = {
 
 export const darkPalette: Palette = {
   background: '#0B1220',
+  backdrop: '#0B1220',
   surface: '#111A2B',
   surfaceAlt: '#182338',
   surfaceRaised: '#1A2540',

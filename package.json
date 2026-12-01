@@ -57,6 +57,7 @@
     "doctor": "npx expo-doctor",
     "db:sql": "node scripts/build-setup-sql.mjs",
     "db:test": "cd supabase/tests && npm install && npm test",
+    "db:test:upgrade": "cd supabase/tests && npm install && npm run test:upgrade",
     "assets": "node scripts/generate-assets.mjs",
     "build:dev": "npx eas-cli@latest build --profile development",
     "build:ios": "npx eas-cli@latest build --platform ios --profile production",

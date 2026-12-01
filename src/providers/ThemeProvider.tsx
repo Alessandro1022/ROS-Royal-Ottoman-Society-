@@ -9,6 +9,9 @@ interface ThemeContextValue {
   scheme: 'light' | 'dark';
   preference: ThemePreference;
   setPreference: (value: ThemePreference) => void;
+  /** İznik-mönstret bakom flikarna (på som standard). */
+  pattern: boolean;
+  setPattern: (value: boolean) => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -16,11 +19,15 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const system = useColorScheme();
   const [preference, setPreferenceState] = useState<ThemePreference>('system');
+  const [pattern, setPatternState] = useState(true);
 
   useEffect(() => {
     let mounted = true;
     preferences.getTheme().then((value) => {
       if (mounted) setPreferenceState(value);
+    });
+    preferences.getPattern().then((value) => {
+      if (mounted) setPatternState(value);
     });
     return () => {
       mounted = false;
@@ -32,6 +39,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     void preferences.setTheme(value);
   }, []);
 
+  const setPattern = useCallback((value: boolean) => {
+    setPatternState(value);
+    void preferences.setPattern(value);
+  }, []);
+
   const scheme: 'light' | 'dark' = preference === 'system' ? (system === 'dark' ? 'dark' : 'light') : preference;
 
   const value = useMemo<ThemeContextValue>(
@@ -40,8 +52,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       scheme,
       preference,
       setPreference,
+      pattern,
+      setPattern,
     }),
-    [scheme, preference, setPreference],
+    [scheme, preference, setPreference, pattern, setPattern],
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

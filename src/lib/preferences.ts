@@ -6,6 +6,7 @@ const KEYS = {
   theme: 'ros.pref.theme',
   language: 'ros.pref.language',
   pushEnabled: 'ros.pref.pushEnabled',
+  pattern: 'ros.pref.pattern',
 } as const;
 
 export type ThemePreference = 'system' | 'light' | 'dark';
@@ -40,4 +41,9 @@ export const preferences = {
     return (await read(KEYS.pushEnabled)) !== 'false';
   },
   setPushEnabled: (value: boolean) => write(KEYS.pushEnabled, value ? 'true' : 'false'),
+
+  async getPattern(): Promise<boolean> {
+    return (await read(KEYS.pattern)) !== 'false';
+  },
+  setPattern: (value: boolean) => write(KEYS.pattern, value ? 'true' : 'false'),
 };

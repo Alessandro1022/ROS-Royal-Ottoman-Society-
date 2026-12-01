@@ -16,10 +16,20 @@ interface CommunityGroupRowProps {
   joining?: boolean;
   onPress: (group: CommunityGroup) => void;
   onJoin: (group: CommunityGroup) => void;
+  /** Raderna i en sektion bildar ett vitt kort: första och sista får rundade hörn. */
+  first?: boolean;
+  last?: boolean;
 }
 
 /** En grupp eller kanal i Community-fliken, som i WhatsApp. */
-export const CommunityGroupRow = memo(function CommunityGroupRow({ group, joining = false, onPress, onJoin }: CommunityGroupRowProps) {
+export const CommunityGroupRow = memo(function CommunityGroupRow({
+  group,
+  joining = false,
+  onPress,
+  onJoin,
+  first = false,
+  last = false,
+}: CommunityGroupRowProps) {
   const { colors } = useTheme();
   const { t, locale } = useI18n();
   const [pressed, setPressed] = useState(false);
@@ -37,7 +47,14 @@ export const CommunityGroupRow = memo(function CommunityGroupRow({ group, joinin
   // Raden och "Gå med"-knappen ligger bredvid varandra (inte nästlade) så att
   // båda går att nå med skärmläsare.
   return (
-    <View style={[styles.row, { backgroundColor: pressed ? colors.surfaceAlt : 'transparent' }]}>
+    <View
+      style={[
+        styles.row,
+        { backgroundColor: pressed ? colors.surfaceAlt : colors.surface, borderColor: colors.border },
+        first && styles.first,
+        last && styles.last,
+      ]}
+    >
       <Pressable
         onPress={() => onPress(group)}
         onPressIn={() => setPressed(true)}
@@ -97,7 +114,7 @@ export const CommunityGroupRow = memo(function CommunityGroupRow({ group, joinin
         </Pressable>
       )}
 
-      <View style={[styles.divider, { backgroundColor: colors.border }]} />
+      {last ? null : <View style={[styles.divider, { backgroundColor: colors.border }]} />}
     </View>
   );
 });
@@ -108,14 +125,28 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingRight: spacing.lg,
+    paddingRight: spacing.md,
+    marginHorizontal: spacing.lg,
+    borderLeftWidth: StyleSheet.hairlineWidth,
+    borderRightWidth: StyleSheet.hairlineWidth,
+    overflow: 'hidden',
+  },
+  first: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopLeftRadius: radius.lg,
+    borderTopRightRadius: radius.lg,
+  },
+  last: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomLeftRadius: radius.lg,
+    borderBottomRightRadius: radius.lg,
   },
   main: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    paddingLeft: spacing.lg,
+    paddingLeft: spacing.md,
     paddingVertical: spacing.md,
   },
   channel: {
@@ -162,7 +193,7 @@ const styles = StyleSheet.create({
   },
   divider: {
     position: 'absolute',
-    left: spacing.lg + AVATAR + spacing.md,
+    left: spacing.md + AVATAR + spacing.md,
     right: 0,
     bottom: 0,
     height: StyleSheet.hairlineWidth,

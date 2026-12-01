@@ -33,7 +33,7 @@ export default function ProfileScreen() {
   if (!profile) return null;
 
   return (
-    <Screen scroll>
+    <Screen scroll background="transparent">
       <View style={styles.card}>
         <Avatar path={profile.avatar_path} name={profile.display_name} id={profile.id} size={96} ring />
         <View style={styles.identity}>

@@ -1,5 +1,5 @@
 import { supabase } from '@/lib/supabase';
-import type { CommunityGroup, ConversationSettings } from '@/types/models';
+import type { CommunityGroup, CommunityStats, ConversationSettings } from '@/types/models';
 
 /** Alla offentliga grupper och kanaler i communityn (kanalerna först). */
 export async function fetchCommunityGroups(): Promise<CommunityGroup[]> {
@@ -51,4 +51,17 @@ export async function fetchConversationSettings(conversationId: string): Promise
     .maybeSingle();
   if (error) throw error;
   return (data as ConversationSettings | null) ?? null;
+}
+
+export async function fetchCommunityStats(): Promise<CommunityStats | null> {
+  const { data, error } = await supabase.rpc('get_community_stats');
+  if (error) throw error;
+  return ((data ?? []) as CommunityStats[])[0] ?? null;
+}
+
+/** Skapar kanalen, ROS-grupperna och landsgrupperna som saknas. Returnerar antalet nya. */
+export async function createCommunityStarterPack(): Promise<number> {
+  const { data, error } = await supabase.rpc('create_community_starter_pack');
+  if (error) throw error;
+  return typeof data === 'number' ? data : 0;
 }

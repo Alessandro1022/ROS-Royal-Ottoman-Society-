@@ -10,6 +10,13 @@ create schema extensions;
 
 grant usage on schema public, auth, storage, realtime, extensions to anon, authenticated, service_role;
 
+-- Som i Supabase: nya tabeller, funktioner och sekvenser i public får
+-- automatiskt rättigheter för anon, authenticated och service_role.
+-- Migreringarna måste därför själva dra in det som inte ska vara öppet.
+alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
+alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+
 create table auth.users (
   id uuid primary key default gen_random_uuid(),
   email text,

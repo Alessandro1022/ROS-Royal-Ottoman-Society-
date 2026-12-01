@@ -1,13 +1,13 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { forwardRef, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
-import { Platform, Pressable, StyleSheet, TextInput, View, type TextInputInstance } from 'react-native';
+import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
+import { Pressable, StyleSheet, TextInput, View, type TextInputInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/ui/AppText';
 import { IconButton } from '@/components/ui/IconButton';
 import { useKeyboardVisible } from '@/hooks/useKeyboardVisible';
 import { haptics } from '@/lib/haptics';
-import { enterToSubmit } from '@/lib/web';
+import { enterToSubmit, useAutoGrow, WEB_SINGLE_ROW } from '@/lib/web';
 import { useI18n } from '@/providers/I18nProvider';
 import { useTheme } from '@/providers/ThemeProvider';
 import { fontAssets, spacing } from '@/theme';
@@ -16,7 +16,6 @@ import { LIMITS } from '@/utils/validation';
 import { oneLine } from '@/utils/text';
 
 const MAX_INPUT_HEIGHT = 130;
-const IS_WEB = Platform.OS === 'web';
 
 export interface ComposerHandle {
   focus: () => void;
@@ -52,15 +51,8 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
     setText: (value: string) => setText(value),
   }));
 
-  // På webben är fältet en <textarea>: börja på en rad och väx med texten
-  // (upp till MAX_INPUT_HEIGHT), som i WhatsApp. I mobilen sköter RN det själv.
-  useLayoutEffect(() => {
-    if (!IS_WEB) return;
-    const node = inputRef.current as unknown as HTMLTextAreaElement | null;
-    if (!node?.style) return;
-    node.style.height = 'auto';
-    node.style.height = `${Math.min(node.scrollHeight, MAX_INPUT_HEIGHT)}px`;
-  }, [text, disabled]);
+  // På webben börjar fältet på en rad och växer med texten, som i WhatsApp.
+  useAutoGrow(inputRef, text, MAX_INPUT_HEIGHT, !disabled);
 
   const canSend = text.trim().length > 0;
   const bottomPadding = keyboardVisible ? spacing.sm : Math.max(insets.bottom, spacing.sm);
@@ -107,7 +99,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
       {contextBar}
       <View style={styles.row}>
         {!editing ? <IconButton name="add-circle-outline" label={t('chat.library')} onPress={onAttach} size={26} /> : <View style={styles.spacer} />}
-        <View style={[styles.inputBox, { backgroundColor: colors.input, borderColor: 'transparent' }]}>
+        <View style={[styles.inputBox, { backgroundColor: colors.surface, borderColor: 'transparent' }]}>
           <TextInput
             ref={inputRef}
             value={text}
@@ -120,7 +112,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
             selectionColor={colors.primary}
             cursorColor={colors.primary}
             multiline
-            rows={IS_WEB ? 1 : undefined}
+            rows={WEB_SINGLE_ROW}
             maxLength={LIMITS.message}
             onKeyPress={enterToSubmit(submit)}
             style={[styles.input, { color: colors.text }]}

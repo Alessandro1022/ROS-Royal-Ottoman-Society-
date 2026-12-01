@@ -20,6 +20,9 @@
 | Avstängda | Kan inte skriva, publicera eller starta chattar, och deras push-tokens tas bort. |
 | Sökningar | LIKE-tecken escapas och resultaten begränsas (max 50 per anrop). |
 | Push | Edge Function skyddad med en hemlig header. `get_push_targets` kan bara anropas med service role. |
+| Community | Bara admins och moderatorer skapar offentliga grupper och kanaler. I kanaler (`admins_only`) nekar databasen vanliga medlemmar att skriva. |
+| Bibliotek | Alla aktiva medlemmar läser publicerade artiklar. Bara admins och moderatorer skriver, ändrar och raderar. Författaren sätts av servern. |
+| Ask AI | API-nyckeln finns bara som hemlighet i Edge Function `ask-ai`, som kontrollerar inloggningen, avstängning och dagsgränsen. Klienten kan bara läsa och radera sin egen historik, aldrig skriva svar själv. |
 | Session | Lagras krypterad i iOS Keychain och Android Keystore (`expo-secure-store`). I webbläsaren ligger den i `localStorage`, som i de flesta webbappar. |
 | Webben | `vercel.json` sätter en strikt Content-Security-Policy (bara egna skript och Supabase), förbjuder inbäddning (`frame-ancestors 'none'`) och blockerar sökmotorer. |
 
@@ -29,6 +32,7 @@ Alla regler verifieras av `supabase/tests` (`npm run db:test`) mot en riktig Pos
 
 - `EXPO_PUBLIC_SUPABASE_ANON_KEY` är gjord för att ligga i appen.
 - `SUPABASE_SERVICE_ROLE_KEY` får **aldrig** finnas i appen eller i Git. Den används bara automatiskt inuti Edge Functions.
+- `GEMINI_API_KEY` och `ANTHROPIC_API_KEY` läggs bara som hemligheter i Supabase (Edge Functions → Secrets), aldrig i appen, i Vercel eller i Git.
 - `.env` ligger i `.gitignore`.
 
 ## Kryptering

@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useId } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, Defs, Path, Pattern, Polygon, Rect } from 'react-native-svg';
 
@@ -20,12 +20,13 @@ export const IznikPattern = memo(function IznikPattern({ opacity = 0.07, tile = 
   const { colors } = useTheme();
   const stroke = color ?? colors.pattern;
   const half = tile / 2;
+  const patternId = `iznik-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
 
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity }]}>
       <Svg width="100%" height="100%">
         <Defs>
-          <Pattern id="iznik" x={0} y={0} width={tile} height={tile} patternUnits="userSpaceOnUse">
+          <Pattern id={patternId} x={0} y={0} width={tile} height={tile} patternUnits="userSpaceOnUse">
             <Polygon points={eightPointStar(half, half, tile * 0.22, tile * 0.16)} stroke={stroke} strokeWidth={1.2} fill="none" />
             <Circle cx={half} cy={half} r={tile * 0.04} fill={stroke} />
             <Path
@@ -51,7 +52,7 @@ export const IznikPattern = memo(function IznikPattern({ opacity = 0.07, tile = 
             <Circle cx={tile} cy={tile} r={tile * 0.03} fill={stroke} />
           </Pattern>
         </Defs>
-        <Rect x={0} y={0} width="100%" height="100%" fill="url(#iznik)" />
+        <Rect x={0} y={0} width="100%" height="100%" fill={`url(#${patternId})`} />
       </Svg>
     </View>
   );
