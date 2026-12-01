@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { NATIVE_DRIVER } from '@/lib/web';
 import { fontAssets, radius, spacing } from '@/theme';
 
 import { useTheme } from './ThemeProvider';
@@ -35,14 +36,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const hide = useCallback(() => {
-    Animated.timing(opacity, { toValue: 0, duration: 180, useNativeDriver: true }).start(() => setToast(null));
+    Animated.timing(opacity, { toValue: 0, duration: 180, useNativeDriver: NATIVE_DRIVER }).start(() => setToast(null));
   }, [opacity]);
 
   const show = useCallback(
     (message: string, kind: ToastKind = 'info') => {
       if (timer.current) clearTimeout(timer.current);
       setToast({ id: Date.now(), message, kind });
-      Animated.timing(opacity, { toValue: 1, duration: 180, useNativeDriver: true }).start();
+      Animated.timing(opacity, { toValue: 1, duration: 180, useNativeDriver: NATIVE_DRIVER }).start();
       timer.current = setTimeout(hide, kind === 'error' ? 4200 : 2600);
     },
     [hide, opacity],

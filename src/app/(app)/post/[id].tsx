@@ -3,7 +3,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useHeaderHeight } from 'expo-router/react-navigation';
 import { useState } from 'react';
-import { Alert, FlatList, KeyboardAvoidingView, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { FlatList, KeyboardAvoidingView, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { addComment, deleteComment, fetchComments, fetchPost } from '@/api/feed';
@@ -15,10 +15,12 @@ import { Sheet, SheetAction } from '@/components/ui/Sheet';
 import { EmptyState, LoadingView } from '@/components/ui/States';
 import { usePostActions } from '@/hooks/useFeed';
 import { useKeyboardVisible } from '@/hooks/useKeyboardVisible';
+import { confirmAction } from '@/lib/dialogs';
 import { errorKey } from '@/lib/errors';
 import { haptics } from '@/lib/haptics';
 import { newId } from '@/lib/ids';
 import { queryKeys } from '@/lib/queryClient';
+import { enterToSubmit } from '@/lib/web';
 import { useAuth, useMe } from '@/providers/AuthProvider';
 import { useI18n } from '@/providers/I18nProvider';
 import { useTheme } from '@/providers/ThemeProvider';
@@ -73,12 +75,13 @@ export default function PostScreen() {
 
   const removeComment = (comment: PostComment) => {
     setSelectedComment(null);
-    afterSheetClose(() => Alert.alert(t('feed.deleteCommentConfirm'), undefined, [
-      { text: t('common.cancel'), style: 'cancel' },
-      {
-        text: t('common.delete'),
-        style: 'destructive',
-        onPress: async () => {
+    afterSheetClose(() =>
+      confirmAction({
+        title: t('feed.deleteCommentConfirm'),
+        cancelLabel: t('common.cancel'),
+        confirmLabel: t('common.delete'),
+        destructive: true,
+        onConfirm: async () => {
           try {
             await deleteComment(comment.id);
             patchPost(id, (p: FeedPost) => ({ ...p, comment_count: Math.max(0, p.comment_count - 1) }));
@@ -87,23 +90,22 @@ export default function PostScreen() {
             toast.show(t(errorKey(error)), 'error');
           }
         },
-      },
-    ]));
+      }),
+    );
   };
 
   const removePost = () => {
     setPostMenu(false);
     afterSheetClose(() =>
-      Alert.alert(t('feed.deletePostConfirm'), undefined, [
-        { text: t('common.cancel'), style: 'cancel' },
-        {
-          text: t('common.delete'),
-          style: 'destructive',
-          onPress: async () => {
-            if (await remove(item)) router.back();
-          },
+      confirmAction({
+        title: t('feed.deletePostConfirm'),
+        cancelLabel: t('common.cancel'),
+        confirmLabel: t('common.delete'),
+        destructive: true,
+        onConfirm: async () => {
+          if (await remove(item)) router.back();
         },
-      ]),
+      }),
     );
   };
 
@@ -156,6 +158,7 @@ export default function PostScreen() {
           selectionColor={colors.gold}
           multiline
           maxLength={LIMITS.comment}
+          onKeyPress={enterToSubmit(() => void send())}
           style={[styles.input, { color: colors.text, backgroundColor: colors.input, borderColor: colors.border }]}
           accessibilityLabel={t('feed.commentPlaceholder')}
         />

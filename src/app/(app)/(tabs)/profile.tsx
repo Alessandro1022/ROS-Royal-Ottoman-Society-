@@ -1,6 +1,6 @@
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { OrnamentDivider } from '@/components/ottoman/OrnamentDivider';
 import { AppText } from '@/components/ui/AppText';
@@ -10,6 +10,7 @@ import { Card } from '@/components/ui/Card';
 import { ListRow } from '@/components/ui/ListRow';
 import { Screen } from '@/components/ui/Screen';
 import { Section } from '@/components/ui/Section';
+import { confirmAction } from '@/lib/dialogs';
 import { useAuth, useMe } from '@/providers/AuthProvider';
 import { useI18n } from '@/providers/I18nProvider';
 import { spacing } from '@/theme';
@@ -22,10 +23,14 @@ export default function ProfileScreen() {
   const { t, locale } = useI18n();
 
   const confirmSignOut = () =>
-    Alert.alert(t('auth.signOut'), t('settings.signOutConfirm'), [
-      { text: t('common.cancel'), style: 'cancel' },
-      { text: t('auth.signOut'), style: 'destructive', onPress: () => void signOut() },
-    ]);
+    confirmAction({
+      title: t('auth.signOut'),
+      message: t('settings.signOutConfirm'),
+      cancelLabel: t('common.cancel'),
+      confirmLabel: t('auth.signOut'),
+      destructive: true,
+      onConfirm: () => void signOut(),
+    });
 
   if (!profile) return null;
 

@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { haptics } from '@/lib/haptics';
 import { useTheme } from '@/providers/ThemeProvider';
-import { radius, spacing } from '@/theme';
+import { layout, radius, spacing } from '@/theme';
 
 import { AppText } from './AppText';
 
@@ -77,6 +77,10 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   sheet: {
+    // Lika bred som appens innehåll på surfplattor och i webbläsaren.
+    width: '100%',
+    maxWidth: layout.maxContentWidth,
+    alignSelf: 'center',
     borderTopLeftRadius: radius.xl,
     borderTopRightRadius: radius.xl,
     borderTopWidth: 1.5,

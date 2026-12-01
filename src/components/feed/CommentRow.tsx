@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { Avatar } from '@/components/ui/Avatar';
+import { contextMenuProps } from '@/lib/web';
 import { useI18n } from '@/providers/I18nProvider';
 import { useTheme } from '@/providers/ThemeProvider';
 import { radius, spacing } from '@/theme';
@@ -21,7 +22,13 @@ export const CommentRow = memo(function CommentRow({ comment, onLongPress, onPre
   const name = comment.author?.display_name ?? t('common.deletedAccount');
 
   return (
-    <Pressable onLongPress={() => onLongPress(comment)} delayLongPress={300} style={styles.row} accessibilityHint="Håll inne för fler val">
+    <Pressable
+      {...contextMenuProps(() => onLongPress(comment))}
+      onLongPress={() => onLongPress(comment)}
+      delayLongPress={300}
+      style={styles.row}
+      accessibilityHint="Håll inne för fler val"
+    >
       <Pressable onPress={() => onPressAuthor(comment.author_id)} accessibilityLabel={name}>
         <Avatar path={comment.author?.avatar_path} name={name} id={comment.author_id} size={34} />
       </Pressable>

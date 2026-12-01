@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { reportError } from '@/lib/logger';
+import { hideSplash } from '@/lib/splash';
 import { lightPalette } from '@/theme';
 
 /**
@@ -12,6 +13,8 @@ import { lightPalette } from '@/theme';
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   useEffect(() => {
     reportError('boundary', error);
+    // Annars kan startskärmen ligga kvar över felmeddelandet.
+    hideSplash();
   }, [error]);
 
   return (

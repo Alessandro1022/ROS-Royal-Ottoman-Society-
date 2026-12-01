@@ -20,7 +20,8 @@
 | Avstängda | Kan inte skriva, publicera eller starta chattar, och deras push-tokens tas bort. |
 | Sökningar | LIKE-tecken escapas och resultaten begränsas (max 50 per anrop). |
 | Push | Edge Function skyddad med en hemlig header. `get_push_targets` kan bara anropas med service role. |
-| Session | Lagras krypterad i iOS Keychain och Android Keystore (`expo-secure-store`). |
+| Session | Lagras krypterad i iOS Keychain och Android Keystore (`expo-secure-store`). I webbläsaren ligger den i `localStorage`, som i de flesta webbappar. |
+| Webben | `vercel.json` sätter en strikt Content-Security-Policy (bara egna skript och Supabase), förbjuder inbäddning (`frame-ancestors 'none'`) och blockerar sökmotorer. |
 
 Alla regler verifieras av `supabase/tests` (`npm run db:test`) mot en riktig Postgres.
 

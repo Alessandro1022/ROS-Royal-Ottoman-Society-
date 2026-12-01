@@ -3,6 +3,7 @@ import { Animated, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import type { TypingUser } from '@/hooks/useConversationChannel';
+import { NATIVE_DRIVER } from '@/lib/web';
 import { useI18n } from '@/providers/I18nProvider';
 import { useTheme } from '@/providers/ThemeProvider';
 import { spacing } from '@/theme';
@@ -14,8 +15,8 @@ function Dot({ delay, color }: { delay: number; color: string }) {
     const animation = Animated.loop(
       Animated.sequence([
         Animated.delay(delay),
-        Animated.timing(value, { toValue: 1, duration: 320, useNativeDriver: true }),
-        Animated.timing(value, { toValue: 0.3, duration: 320, useNativeDriver: true }),
+        Animated.timing(value, { toValue: 1, duration: 320, useNativeDriver: NATIVE_DRIVER }),
+        Animated.timing(value, { toValue: 0.3, duration: 320, useNativeDriver: NATIVE_DRIVER }),
         Animated.delay(480 - delay),
       ]),
     );

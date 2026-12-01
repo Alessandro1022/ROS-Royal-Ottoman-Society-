@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Linking } from 'react-native';
+import { Linking, Platform } from 'react-native';
 
 import { updateMyProfile } from '@/api/profiles';
 import { ListRow } from '@/components/ui/ListRow';
@@ -52,6 +52,24 @@ export default function NotificationsScreen() {
       toast.show(t(errorKey(error)), 'error');
     }
   };
+
+  // Webbläsaren kan inte ta emot Expo-push, men förhandsvisningen styr
+  // notiserna i medlemmens telefon och går därför att ändra även här.
+  if (Platform.OS === 'web') {
+    return (
+      <Screen scroll>
+        <Section footer={t('settings.pushWeb')}>
+          <ListRow
+            icon="chatbox-ellipses-outline"
+            title={t('settings.pushPreviews')}
+            switchValue={previews}
+            onSwitchChange={(value) => void togglePreviews(value)}
+            divider={false}
+          />
+        </Section>
+      </Screen>
+    );
+  }
 
   return (
     <Screen scroll>

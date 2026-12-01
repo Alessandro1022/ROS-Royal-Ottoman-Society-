@@ -1,0 +1,3 @@
+# Appen är bara för medlemmar – inget ska indexeras.
+User-agent: *
+Disallow: /

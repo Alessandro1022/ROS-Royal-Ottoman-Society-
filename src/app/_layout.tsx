@@ -12,7 +12,10 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { ConfigMissing } from '@/components/ConfigMissing';
+import { DialogHost } from '@/components/ui/DialogHost';
+import { WebFrame } from '@/components/WebFrame';
 import { env } from '@/lib/env';
+import { hideSplash } from '@/lib/splash';
 import { useNavigationTheme, useStackScreenOptions } from '@/navigation/screenOptions';
 import { AppProviders } from '@/providers/AppProviders';
 import { useAuth } from '@/providers/AuthProvider';
@@ -37,7 +40,10 @@ export default function RootLayout() {
 
   return (
     <AppProviders>
-      <RootNavigator />
+      <WebFrame>
+        <RootNavigator />
+      </WebFrame>
+      <DialogHost />
     </AppProviders>
   );
 }
@@ -50,7 +56,7 @@ function RootNavigator() {
   const stackOptions = useStackScreenOptions();
 
   useEffect(() => {
-    if (!initializing) void SplashScreen.hideAsync().catch(() => undefined);
+    if (!initializing) hideSplash();
   }, [initializing]);
 
   if (!env.isConfigured) {

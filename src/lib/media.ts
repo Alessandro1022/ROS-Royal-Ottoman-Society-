@@ -1,6 +1,7 @@
 import { File } from 'expo-file-system';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
+import { Platform } from 'react-native';
 
 import { AppError } from './errors';
 import { newId } from './ids';
@@ -61,10 +62,23 @@ export async function prepareImage(uri: string, maxSide = 1600, compress = 0.72)
   return { uri: saved.uri, width: saved.width, height: saved.height };
 }
 
+/**
+ * Läser bildens bytes. I mobilen är det en lokal fil; i webbläsaren är det
+ * en blob:- eller data:-adress, som fetch kan läsa direkt.
+ */
+async function readBytes(localUri: string): Promise<ArrayBuffer> {
+  if (Platform.OS === 'web') {
+    const response = await fetch(localUri);
+    if (!response.ok) throw new Error('image_read_failed');
+    return response.arrayBuffer();
+  }
+  return new File(localUri).arrayBuffer();
+}
+
 /** Laddar upp en lokal fil och returnerar sökvägen i bucketen. */
 export async function uploadImage(bucket: Bucket, folder: string, localUri: string, fileId: string = newId()): Promise<string> {
   const path = `${folder}/${fileId}.jpg`;
-  const bytes = await new File(localUri).arrayBuffer();
+  const bytes = await readBytes(localUri);
   const { error } = await supabase.storage.from(bucket).upload(path, bytes, {
     contentType: 'image/jpeg',
     upsert: false,

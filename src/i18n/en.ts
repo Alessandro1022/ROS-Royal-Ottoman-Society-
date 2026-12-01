@@ -38,6 +38,7 @@ export const en: Record<TranslationKey, string> = {
 
   'config.missingTitle': 'Configuration missing',
   'config.missingBody': 'Add EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY to the .env file and restart Expo.',
+  'config.missingBodyWeb': 'Add EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY under Settings → Environment Variables in Vercel and redeploy.',
 
   'auth.signIn': 'Sign in',
   'auth.signUp': 'Join',
@@ -252,6 +253,7 @@ export const en: Record<TranslationKey, string> = {
   'settings.pushPreviews': 'Show message text in notifications',
   'settings.pushUnavailable': 'Push notifications need a real phone and a development or App Store build of the app.',
   'settings.pushDenied': 'Notifications are turned off for this app. Turn them on in your phone settings.',
+  'settings.pushWeb': 'Push notifications are available in the mobile app. In the browser, new messages appear instantly while the tab is open.',
   'settings.account': 'Account',
   'settings.changePassword': 'Change password',
   'settings.passwordChanged': 'Password changed',

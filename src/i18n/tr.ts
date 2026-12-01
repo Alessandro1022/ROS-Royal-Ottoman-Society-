@@ -38,6 +38,7 @@ export const tr: Record<TranslationKey, string> = {
 
   'config.missingTitle': 'Yapılandırma eksik',
   'config.missingBody': '.env dosyasına EXPO_PUBLIC_SUPABASE_URL ve EXPO_PUBLIC_SUPABASE_ANON_KEY ekleyip Expo’yu yeniden başlatın.',
+  'config.missingBodyWeb': 'Vercel’de Settings → Environment Variables altına EXPO_PUBLIC_SUPABASE_URL ve EXPO_PUBLIC_SUPABASE_ANON_KEY ekleyip yeniden deploy edin.',
 
   'auth.signIn': 'Giriş yap',
   'auth.signUp': 'Üye ol',
@@ -252,6 +253,7 @@ export const tr: Record<TranslationKey, string> = {
   'settings.pushPreviews': 'Bildirimlerde mesaj metnini göster',
   'settings.pushUnavailable': 'Anlık bildirimler gerçek bir telefon ve uygulamanın geliştirme veya App Store sürümünü gerektirir.',
   'settings.pushDenied': 'Bu uygulama için bildirimler kapalı. Telefon ayarlarından aç.',
+  'settings.pushWeb': 'Anlık bildirimler mobil uygulamada mevcut. Tarayıcıda, sekme açık olduğu sürece yeni mesajlar anında görünür.',
   'settings.account': 'Hesap',
   'settings.changePassword': 'Şifreyi değiştir',
   'settings.passwordChanged': 'Şifre değiştirildi',

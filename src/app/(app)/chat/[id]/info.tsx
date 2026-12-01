@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import {
   clearChat,
@@ -23,6 +23,7 @@ import { Sheet, SheetAction } from '@/components/ui/Sheet';
 import { ErrorView, LoadingView } from '@/components/ui/States';
 import { useBlocks } from '@/hooks/useBlocks';
 import { useConversation, useMembers } from '@/hooks/useConversation';
+import { confirmAction } from '@/lib/dialogs';
 import { errorKey } from '@/lib/errors';
 import { patchInboxItem } from '@/lib/messageCache';
 import { queryKeys } from '@/lib/queryClient';
@@ -82,10 +83,14 @@ export default function ConversationInfoScreen() {
   };
 
   const confirm = (titleText: string, message: string | undefined, action: () => Promise<void>, destructiveLabel: string) =>
-    Alert.alert(titleText, message, [
-      { text: t('common.cancel'), style: 'cancel' },
-      { text: destructiveLabel, style: 'destructive', onPress: () => void action() },
-    ]);
+    confirmAction({
+      title: titleText,
+      message,
+      cancelLabel: t('common.cancel'),
+      confirmLabel: destructiveLabel,
+      destructive: true,
+      onConfirm: () => void action(),
+    });
 
   const leave = () =>
     confirm(

@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, RefreshControl, StyleSheet, View } from 'react-native';
+import { RefreshControl, StyleSheet, View } from 'react-native';
 
 import { fetchReports, resolveReport, setUserBanned } from '@/api/admin';
 import { AppText } from '@/components/ui/AppText';
@@ -12,6 +12,7 @@ import { Screen } from '@/components/ui/Screen';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { EmptyState, LoadingView } from '@/components/ui/States';
 import type { TranslationKey } from '@/i18n';
+import { confirmAction } from '@/lib/dialogs';
 import { errorKey } from '@/lib/errors';
 import { queryKeys } from '@/lib/queryClient';
 import { useI18n } from '@/providers/I18nProvider';
@@ -60,26 +61,22 @@ export default function ReportsScreen() {
     const target = report.target;
     if (!target) return;
     const banned = !!target.banned_at;
-    Alert.alert(
-      banned ? t('admin.unbanUser') : t('admin.banUser'),
-      banned ? undefined : t('admin.banConfirm', { name: target.display_name }),
-      [
-        { text: t('common.cancel'), style: 'cancel' },
-        {
-          text: banned ? t('admin.unbanUser') : t('admin.banUser'),
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await setUserBanned(target.id, !banned);
-              if (!banned && report.status === 'open') await resolveReport(report.id, 'resolved');
-              await refresh();
-            } catch (error) {
-              toast.show(t(errorKey(error)), 'error');
-            }
-          },
-        },
-      ],
-    );
+    confirmAction({
+      title: banned ? t('admin.unbanUser') : t('admin.banUser'),
+      message: banned ? undefined : t('admin.banConfirm', { name: target.display_name }),
+      cancelLabel: t('common.cancel'),
+      confirmLabel: banned ? t('admin.unbanUser') : t('admin.banUser'),
+      destructive: true,
+      onConfirm: async () => {
+        try {
+          await setUserBanned(target.id, !banned);
+          if (!banned && report.status === 'open') await resolveReport(report.id, 'resolved');
+          await refresh();
+        } catch (error) {
+          toast.show(t(errorKey(error)), 'error');
+        }
+      },
+    });
   };
 
   return (

@@ -1,20 +1,20 @@
-import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import { TulipMark } from '@/components/ottoman/TulipMark';
 import { AppText } from '@/components/ui/AppText';
 import { Card } from '@/components/ui/Card';
 import { Screen } from '@/components/ui/Screen';
+import { hideSplash } from '@/lib/splash';
 import { useI18n } from '@/providers/I18nProvider';
 import { spacing } from '@/theme';
 
-/** Visas om .env saknas – i stället för att appen kraschar. */
+/** Visas om Supabase-nycklarna saknas – i stället för att appen kraschar. */
 export function ConfigMissing() {
   const { t } = useI18n();
 
   useEffect(() => {
-    void SplashScreen.hideAsync().catch(() => undefined);
+    hideSplash();
   }, []);
 
   return (
@@ -26,7 +26,7 @@ export function ConfigMissing() {
             {t('config.missingTitle')}
           </AppText>
           <AppText variant="body" tone="muted" align="center">
-            {t('config.missingBody')}
+            {t(Platform.OS === 'web' ? 'config.missingBodyWeb' : 'config.missingBody')}
           </AppText>
         </Card>
       </View>

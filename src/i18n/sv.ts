@@ -37,6 +37,7 @@ export const sv = {
 
   'config.missingTitle': 'Konfiguration saknas',
   'config.missingBody': 'Lägg in EXPO_PUBLIC_SUPABASE_URL och EXPO_PUBLIC_SUPABASE_ANON_KEY i filen .env och starta om Expo.',
+  'config.missingBodyWeb': 'Lägg in EXPO_PUBLIC_SUPABASE_URL och EXPO_PUBLIC_SUPABASE_ANON_KEY under Settings → Environment Variables i Vercel och gör en ny deploy.',
 
   'auth.signIn': 'Logga in',
   'auth.signUp': 'Bli medlem',
@@ -251,6 +252,7 @@ export const sv = {
   'settings.pushPreviews': 'Visa meddelandetext i notiser',
   'settings.pushUnavailable': 'Push-notiser kräver en riktig telefon och en utvecklings- eller App Store-version av appen.',
   'settings.pushDenied': 'Notiser är avstängda för appen. Slå på dem i telefonens inställningar.',
+  'settings.pushWeb': 'Push-notiser finns i mobilappen. I webbläsaren dyker nya meddelanden upp direkt så länge fliken är öppen.',
   'settings.account': 'Konto',
   'settings.changePassword': 'Byt lösenord',
   'settings.passwordChanged': 'Lösenordet är bytt',

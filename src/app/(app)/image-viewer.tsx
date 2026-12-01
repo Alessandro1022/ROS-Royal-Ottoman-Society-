@@ -1,11 +1,13 @@
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ActivityIndicator, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useEffect } from 'react';
+import { ActivityIndicator, Platform, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { IconButton } from '@/components/ui/IconButton';
 import { useSignedUrl } from '@/hooks/useSignedUrl';
 import { BUCKETS, type Bucket } from '@/lib/supabase';
+import { layout } from '@/theme';
 
 function toBucket(value?: string): Bucket {
   return value === BUCKETS.postMedia ? BUCKETS.postMedia : BUCKETS.chatMedia;
@@ -16,11 +18,24 @@ export default function ImageViewerScreen() {
   const params = useLocalSearchParams<{ bucket?: string; path?: string; local?: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { width, height } = useWindowDimensions();
+  const window = useWindowDimensions();
+  const height = window.height;
+  // I webben visas appen i en kolumn, så bilden får inte bli bredare än den.
+  const width = Platform.OS === 'web' ? Math.min(window.width, layout.maxContentWidth) : window.width;
   const bucket = toBucket(params.bucket);
   const local = params.local || undefined;
   const signed = useSignedUrl(bucket, local ? null : params.path || null);
   const uri = local ?? signed.data;
+
+  // Esc stänger bilden i webbläsaren.
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') router.back();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [router]);
 
   return (
     <View style={styles.root}>
