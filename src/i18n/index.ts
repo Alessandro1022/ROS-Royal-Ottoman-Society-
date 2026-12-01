@@ -1,8 +1,15 @@
+import { ar } from './ar';
+import { bn } from './bn';
+import { de } from './de';
 import { en, type TranslationKey } from './en';
+import { es } from './es';
+import { fr } from './fr';
+import { nb } from './nb';
 import { sv } from './sv';
 import { tr } from './tr';
+import { ur } from './ur';
 
-export type Language = 'en' | 'sv' | 'tr';
+export type Language = 'en' | 'sv' | 'tr' | 'nb' | 'de' | 'fr' | 'es' | 'ar' | 'ur' | 'bn';
 export type { TranslationKey };
 export type TranslateParams = Record<string, string | number>;
 export type Translate = (key: TranslationKey, params?: TranslateParams) => string;
@@ -10,7 +17,7 @@ export type Translate = (key: TranslationKey, params?: TranslateParams) => strin
 /** Engelska är huvudspråket: standard för nya medlemmar och reserv för saknade texter. */
 export const DEFAULT_LANGUAGE: Language = 'en';
 
-export const dictionaries: Record<Language, Record<TranslationKey, string>> = { en, sv, tr };
+export const dictionaries: Record<Language, Record<TranslationKey, string>> = { en, sv, tr, nb, de, fr, es, ar, ur, bn };
 
 export interface LanguageInfo {
   code: Language;
@@ -28,6 +35,13 @@ export const languages: LanguageInfo[] = [
   { code: 'en', label: 'English', english: 'English', locale: 'en-GB' },
   { code: 'sv', label: 'Svenska', english: 'Swedish', locale: 'sv-SE' },
   { code: 'tr', label: 'Türkçe', english: 'Turkish', locale: 'tr-TR' },
+  { code: 'nb', label: 'Norsk', english: 'Norwegian', locale: 'nb-NO' },
+  { code: 'de', label: 'Deutsch', english: 'German', locale: 'de-DE' },
+  { code: 'fr', label: 'Français', english: 'French', locale: 'fr-FR' },
+  { code: 'es', label: 'Español', english: 'Spanish', locale: 'es-ES' },
+  { code: 'ar', label: 'العربية', english: 'Arabic', locale: 'ar', rtl: true },
+  { code: 'ur', label: 'اردو', english: 'Urdu', locale: 'ur-PK', rtl: true },
+  { code: 'bn', label: 'বাংলা', english: 'Bengali', locale: 'bn-BD' },
 ];
 
 export function isLanguage(value: unknown): value is Language {

@@ -17,7 +17,7 @@ Mobilapp (iOS och Android) för en sluten gemenskap av vänner till det osmanska
 
 **Medlemmar och profil**
 - Medlemskatalog med sök, profiler, blockering och rapportering.
-- Tema (Pergament, Topkapı natt eller automatiskt) och språk (svenska, engelska, turkiska).
+- Tema (Pergament, Topkapı natt eller automatiskt) och tio språk: engelska (huvudspråk), svenska, turkiska, norska, tyska, franska, spanska, arabiska, urdu och bengali. Språket väljs på startskärmen eller under Profil → Tema · Språk.
 
 **Säkerhet och moderering**
 - Radradsäkerhet (RLS) på varje tabell, kolumnbehörigheter och spamspärrar i databasen.
@@ -136,7 +136,7 @@ src/
   api/            Alla anrop till Supabase
   components/     UI-komponenter (ui/, chat/, feed/, members/, ottoman/)
   hooks/          Datahämtning, realtid, sändning, närvaro, push
-  i18n/           Svenska, engelska och turkiska
+  i18n/           Tio språk – en.ts är källan, övriga måste ha samma nycklar
   lib/            Supabase-klient, cache, media, notiser, fel
   providers/      Auth, tema, språk, toast
   theme/          Färger, typografi och avstånd

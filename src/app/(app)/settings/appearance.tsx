@@ -36,6 +36,7 @@ export default function AppearanceScreen() {
           <ListRow
             key={option.code}
             title={option.label}
+            subtitle={option.english !== option.label ? option.english : undefined}
             onPress={() => setLanguage(option.code)}
             chevron={false}
             divider={index < languages.length - 1}
