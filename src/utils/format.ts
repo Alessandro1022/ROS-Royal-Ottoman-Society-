@@ -34,6 +34,12 @@ export function formatMemberCount(count: number, locale: string, t: Translate): 
   return t('chat.members', { count: new Intl.NumberFormat(locale).format(count) });
 }
 
+/** "1 group" / "25 groups". */
+export function formatGroupCount(count: number, locale: string, t: Translate): string {
+  if (count === 1) return t('community.groupOne');
+  return t('community.groupCount', { count: new Intl.NumberFormat(locale).format(count) });
+}
+
 /** Tid i chattlistan: klockslag idag, "Igår", veckodag eller datum. */
 export function formatListTimestamp(iso: string, locale: string, t: Translate): string {
   const date = toDate(iso);

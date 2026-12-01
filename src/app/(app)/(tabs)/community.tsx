@@ -11,6 +11,7 @@ import { OfflineBanner } from '@/components/ui/OfflineBanner';
 import { SearchBar } from '@/components/ui/SearchBar';
 import { SetupNotice } from '@/components/ui/SetupNotice';
 import { ErrorView, LoadingView } from '@/components/ui/States';
+import { TabScreen } from '@/components/ui/TabScreen';
 import { useCommunityGroups, useCommunityStats, useCreateStarterPack, useJoinCommunityGroup } from '@/hooks/useCommunity';
 import type { TranslationKey } from '@/i18n';
 import { confirmAction } from '@/lib/dialogs';
@@ -22,7 +23,7 @@ import { useTheme } from '@/providers/ThemeProvider';
 import { useToast } from '@/providers/ToastProvider';
 import { radius, spacing, type Palette } from '@/theme';
 import type { CommunityGroup } from '@/types/models';
-import { formatMemberCount } from '@/utils/format';
+import { formatGroupCount, formatMemberCount } from '@/utils/format';
 
 type Row =
   | { type: 'header'; key: string; title: string; hint?: string }
@@ -40,7 +41,7 @@ interface QuickLink {
 const QUICK_LINKS: QuickLink[] = [
   { key: 'feed', label: 'tabs.feed', icon: 'newspaper', href: '/feed', tint: (c) => c.primary },
   { key: 'library', label: 'tabs.library', icon: 'book', href: '/library', tint: (c) => c.iznik },
-  { key: 'ai', label: 'ai.title', icon: 'sparkles', href: '/ask-ai', tint: (c) => c.gold },
+  { key: 'ai', label: 'ai.title', icon: 'sparkles', href: '/ai', tint: (c) => c.gold },
   { key: 'members', label: 'tabs.members', icon: 'people', href: '/members', tint: (c) => c.turquoise },
 ];
 
@@ -127,16 +128,24 @@ export default function CommunityScreen() {
     setRefreshing(false);
   };
 
-  if (groups.isPending) return <LoadingView />;
+  const title = t('tabs.community');
+  if (groups.isPending) {
+    return (
+      <TabScreen title={title}>
+        <LoadingView />
+      </TabScreen>
+    );
+  }
   if (groups.isError && !groups.data && !setupNeeded) {
-    return <ErrorView error={groups.error} onRetry={() => void groups.refetch()} />;
+    return (
+      <TabScreen title={title}>
+        <ErrorView error={groups.error} onRetry={() => void groups.refetch()} />
+      </TabScreen>
+    );
   }
 
   const statsLine = stats.data
-    ? t('community.stats', {
-        members: new Intl.NumberFormat(locale).format(stats.data.members),
-        groups: new Intl.NumberFormat(locale).format(stats.data.groups),
-      })
+    ? `${formatMemberCount(stats.data.members, locale, t)} · ${formatGroupCount(stats.data.groups, locale, t)}`
     : t('community.tagline');
 
   const header = (
@@ -207,51 +216,53 @@ export default function CommunityScreen() {
   );
 
   return (
-    <View style={styles.root}>
-      <OfflineBanner />
-      <FlatList
-        data={rows}
-        keyExtractor={(row) => row.key}
-        renderItem={({ item }) =>
-          item.type === 'header' ? (
-            <View style={styles.sectionHeader}>
-              <AppText variant="overline" tone="subtle">
-                {item.title}
-              </AppText>
-              {item.hint ? (
-                <AppText variant="caption" tone="muted">
-                  {item.hint}
+    <TabScreen title={title}>
+      <View style={styles.root}>
+        <OfflineBanner />
+        <FlatList
+          data={rows}
+          keyExtractor={(row) => row.key}
+          renderItem={({ item }) =>
+            item.type === 'header' ? (
+              <View style={styles.sectionHeader}>
+                <AppText variant="overline" tone="subtle">
+                  {item.title}
                 </AppText>
-              ) : null}
-            </View>
-          ) : (
-            <CommunityGroupRow
-              group={item.group}
-              first={item.first}
-              last={item.last}
-              joining={join.isPending && join.variables === item.group.conversation_id}
-              onPress={onPressGroup}
-              onJoin={doJoin}
-            />
-          )
-        }
-        ListHeaderComponent={header}
-        ListFooterComponent={
-          isStaff && groupCount > 0 ? (
-            <Button
-              title={t('community.addGroup')}
-              icon="add"
-              variant="secondary"
-              onPress={() => router.push('/new-community-group')}
-              style={styles.addButton}
-            />
-          ) : undefined
-        }
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} colors={[colors.primary]} />}
-        contentContainerStyle={styles.content}
-        initialNumToRender={24}
-      />
-    </View>
+                {item.hint ? (
+                  <AppText variant="caption" tone="muted">
+                    {item.hint}
+                  </AppText>
+                ) : null}
+              </View>
+            ) : (
+              <CommunityGroupRow
+                group={item.group}
+                first={item.first}
+                last={item.last}
+                joining={join.isPending && join.variables === item.group.conversation_id}
+                onPress={onPressGroup}
+                onJoin={doJoin}
+              />
+            )
+          }
+          ListHeaderComponent={header}
+          ListFooterComponent={
+            isStaff && groupCount > 0 ? (
+              <Button
+                title={t('community.addGroup')}
+                icon="add"
+                variant="secondary"
+                onPress={() => router.push('/new-community-group')}
+                style={styles.addButton}
+              />
+            ) : undefined
+          }
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} colors={[colors.primary]} />}
+          contentContainerStyle={styles.content}
+          initialNumToRender={24}
+        />
+      </View>
+    </TabScreen>
   );
 }
 

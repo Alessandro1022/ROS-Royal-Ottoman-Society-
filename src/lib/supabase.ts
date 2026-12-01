@@ -30,6 +30,7 @@ export const BUCKETS = {
   avatars: 'avatars',
   chatMedia: 'chat-media',
   postMedia: 'post-media',
+  aiMedia: 'ai-media',
 } as const;
 
 export type Bucket = (typeof BUCKETS)[keyof typeof BUCKETS];

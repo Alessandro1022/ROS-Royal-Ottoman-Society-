@@ -12,9 +12,8 @@ interface ScreenProps {
   /**
    * backdrop (standard): osmanskt mönster bakom innehållet.
    * plain: enfärgad bakgrund.
-   * transparent: för flikarna, där mönstret redan ligger bakom.
    */
-  background?: 'backdrop' | 'plain' | 'transparent';
+  background?: 'backdrop' | 'plain';
   edges?: Edge[];
   padded?: boolean;
   style?: StyleProp<ViewStyle>;

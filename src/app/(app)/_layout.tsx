@@ -73,7 +73,9 @@ export default function AppLayout() {
       <Stack.Screen name="members" options={{ title: t('tabs.members') }} />
       <Stack.Screen name="article/[id]" options={{ title: '' }} />
       <Stack.Screen name="edit-article" options={{ title: t('library.newArticle'), presentation: 'modal' }} />
-      <Stack.Screen name="ask-ai" options={{ title: t('ai.title') }} />
+      <Stack.Screen name="ai/[id]" options={{ title: t('ai.title') }} />
+      <Stack.Screen name="ask-ai" options={{ headerShown: false }} />
+      <Stack.Screen name="profile" options={{ title: t('tabs.profile') }} />
       <Stack.Screen name="compose-post" options={{ title: t('feed.compose'), presentation: 'modal' }} />
       <Stack.Screen name="report" options={{ title: t('report.title'), presentation: 'modal' }} />
       <Stack.Screen name="image-viewer" options={{ headerShown: false, presentation: 'fullScreenModal', animation: 'fade' }} />

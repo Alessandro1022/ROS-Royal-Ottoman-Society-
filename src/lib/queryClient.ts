@@ -58,6 +58,7 @@ export const queryKeys = {
   communityStats: ['community', 'stats'] as const,
   articles: (category: string, search: string) => ['articles', category, search] as const,
   article: (id: string) => ['article', id] as const,
-  aiHistory: ['ai', 'history'] as const,
+  aiConversations: ['ai', 'conversations'] as const,
+  aiMessages: (id: string) => ['ai', 'messages', id] as const,
   conversationSettings: (id: string) => ['conversation-settings', id] as const,
 };

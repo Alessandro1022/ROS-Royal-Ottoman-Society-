@@ -94,7 +94,7 @@ export default function ArticleScreen() {
             title={t('library.askAbout')}
             icon="sparkles"
             variant="secondary"
-            onPress={() => router.push({ pathname: '/ask-ai', params: { q: t('library.askAboutPrompt', { title: item.title }) } })}
+            onPress={() => router.push({ pathname: '/ai/[id]', params: { id: 'new', q: t('library.askAboutPrompt', { title: item.title }) } })}
             style={styles.ask}
           />
         </View>
