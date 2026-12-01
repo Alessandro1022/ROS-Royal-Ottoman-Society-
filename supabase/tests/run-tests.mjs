@@ -331,6 +331,71 @@ async function main() {
   const back = await as(E, 'select unread_count from public.get_inbox() where conversation_id = $1', [conv2]);
   ok(back.rows.length === 1 && back.rows[0].unread_count === 1, 'chatten kommer tillbaka med bara nya meddelanden olästa');
 
+  console.log('• Community: offentliga grupper och kanaler');
+  const notStaffCommunity = await fails(B, `select public.create_community_group('Hemlig', '', false, false)`);
+  ok(notStaffCommunity && notStaffCommunity.includes('not_allowed'), 'vanlig medlem kan inte skapa community-grupp');
+  const swe = (await as(A, `select public.create_community_group('SWE 🇸🇪 Sverige', 'Svenska medlemmar') as id`)).rows[0].id;
+  const list1 = await as(B, 'select conversation_id, is_member, member_count, last_message_preview from public.list_community_groups()');
+  const sweRow = list1.rows.find((r) => r.conversation_id === swe);
+  ok(sweRow && sweRow.is_member === false && sweRow.member_count === 1 && sweRow.last_message_preview === null, 'ser offentlig grupp utan förhandsvisning innan man gått med');
+  const privateListed = list1.rows.some((r) => r.conversation_id === g);
+  ok(!privateListed, 'privata grupper syns inte i communityn');
+  const peek = await as(B, 'select count(*)::int n from public.messages where conversation_id = $1', [swe]);
+  ok(peek.rows[0].n === 0, 'kan inte läsa meddelanden innan man gått med');
+  await as(B, 'select public.join_community_group($1)', [swe]);
+  await as(B, 'select public.join_community_group($1)', [swe]);
+  const sweCount = await admin.query('select member_count from public.conversations where id = $1', [swe]);
+  ok(sweCount.rows[0].member_count === 2, 'gå med två gånger ger ändå en medlem');
+  const joinedMsg = await admin.query(`select meta->>'type' t, meta->>'actor_name' a from public.messages where conversation_id = $1 and kind = 'system' order by created_at desc limit 1`, [swe]);
+  ok(joinedMsg.rows[0].t === 'member_joined' && joinedMsg.rows[0].a === 'Bob', 'systemrad när någon går med');
+  const bobPost = await fails(B, `insert into public.messages (conversation_id, kind, body) values ($1, 'text', 'Hej Sverige!')`, [swe]);
+  ok(bobPost === null, 'medlem kan skriva i vanlig community-grupp');
+  const bannedJoin = await fails(C, 'select public.join_community_group($1)', [swe]);
+  ok(bannedJoin && bannedJoin.includes('banned'), 'avstängd medlem kan inte gå med');
+  const privateJoin = await fails(E, 'select public.join_community_group($1)', [g]);
+  ok(privateJoin && privateJoin.includes('not_found'), 'kan inte gå med i privat grupp');
+  const bannedList = await as(C, 'select count(*)::int n from public.list_community_groups()');
+  ok(bannedList.rows[0].n === 0, 'avstängd ser inga community-grupper');
+
+  const news = (await as(A, `select public.create_community_group('📣 Announcements', 'Nyheter', true, true) as id`)).rows[0].id;
+  const newsMembers = await admin.query(`select count(*)::int n from public.conversation_members where conversation_id = $1`, [news]);
+  const activeProfiles = await admin.query(`select count(*)::int n from public.profiles where banned_at is null`);
+  ok(newsMembers.rows[0].n === activeProfiles.rows[0].n, 'kanal med auto_join får alla aktiva medlemmar');
+  const memberWrites = await fails(B, `insert into public.messages (conversation_id, kind, body) values ($1, 'text', 'Får jag skriva?')`, [news]);
+  ok(memberWrites && memberWrites.includes('row-level security'), 'vanlig medlem kan inte skriva i kanal');
+  const adminWrites = await fails(A, `insert into public.messages (conversation_id, kind, body) values ($1, 'text', 'Välkomna!')`, [news]);
+  ok(adminWrites === null, 'administratör kan skriva i kanal');
+  const reacts = await fails(B, `select public.toggle_reaction(id, '🌷') from public.messages where conversation_id = $1 and kind = 'text' limit 1`, [news]);
+  ok(reacts === null, 'medlem kan reagera i kanal', reacts ?? '');
+  const F = await newUser('fatma', 'Fatma');
+  const fMember = await admin.query(`select role from public.conversation_members where conversation_id = $1 and user_id = $2`, [news, F]);
+  ok(fMember.rows.length === 1 && fMember.rows[0].role === 'member', 'ny medlem går automatiskt med i kanalen');
+  const listNews = await as(F, 'select conversation_id, admins_only, is_member from public.list_community_groups()');
+  ok(listNews.rows[0].conversation_id === news && listNews.rows[0].admins_only === true && listNews.rows[0].is_member === true, 'kanaler listas först');
+
+  const notStaffSettings = await fails(B, 'select public.update_community_settings($1, false, false, false, 0)', [swe]);
+  ok(notStaffSettings && notStaffSettings.includes('not_allowed'), 'vanlig medlem kan inte ändra community-inställningar');
+  await as(A, 'select public.update_community_settings($1, true, true, false, 5)', [g]);
+  const gSettings = await admin.query('select is_public, admins_only, sort_order from public.conversations where id = $1', [g]);
+  ok(gSettings.rows[0].is_public === true && gSettings.rows[0].admins_only === true && gSettings.rows[0].sort_order === 5, 'personal kan göra en grupp offentlig och till kanal');
+  await as(A, 'select public.update_community_settings($1, false, false, false, 0)', [g]);
+  const directPublic = await fails(A, 'select public.update_community_settings($1, true, false, false, 0)', [conv1]);
+  ok(directPublic && directPublic.includes('not_found'), 'privata chattar kan inte bli offentliga');
+  const shape = await fails(null, `select 1`).then(() => admin.query(`update public.conversations set is_public = true where id = $1`, [conv1]).then(() => null).catch((e) => e.message));
+  ok(shape && shape.includes('conversations_community_shape'), 'databasen tillåter inte offentliga direktchattar');
+
+  console.log('• Startpaket för community (seed_community.sql)');
+  const seedSql = fs.readFileSync(path.join(HERE, '..', 'seed_community.sql'), 'utf8');
+  const before = (await admin.query('select count(*)::int n from public.conversations where is_public')).rows[0].n;
+  await admin.query(seedSql);
+  const afterSeed = (await admin.query('select count(*)::int n from public.conversations where is_public')).rows[0].n;
+  await admin.query(seedSql);
+  const afterTwice = (await admin.query('select count(*)::int n from public.conversations where is_public')).rows[0].n;
+  // '📣 Announcements' finns redan från testet ovan och hoppas över, så 24 nya.
+  ok(afterSeed - before === 24 && afterTwice === afterSeed, `startpaketet skapar saknade grupper en gång (${afterSeed - before})`);
+  const seededNews = await admin.query(`select c.member_count, c.admins_only from public.conversations c where c.title = '📣 Announcements' and c.auto_join`);
+  ok(seededNews.rows.length === 1 && seededNews.rows[0].admins_only && seededNews.rows[0].member_count === activeProfiles.rows[0].n + 1, 'startpaketets kanal har alla aktiva medlemmar');
+
   console.log('• Push-tokens');
   await as(D, `select public.register_push_token('ExponentPushToken[abcdefghij]', 'ios')`);
   await as(E, `select public.register_push_token('ExponentPushToken[abcdefghij]', 'ios')`);

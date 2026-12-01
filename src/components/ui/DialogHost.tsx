@@ -65,7 +65,7 @@ function WebDialogHost() {
           onPress={close}
           accessibilityLabel={dialog?.cancelLabel}
         />
-        <View role="alertdialog" aria-modal style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.gold }]}>
+        <View role="alertdialog" aria-modal style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <StarMedallion size={30} />
           <AppText variant="heading" align="center">
             {dialog?.title}

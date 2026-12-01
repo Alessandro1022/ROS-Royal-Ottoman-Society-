@@ -68,4 +68,4 @@ Behörighet styrs av `public.can_access_topic()` i policyer på `realtime.messag
 2. Testfall i `supabase/tests/run-tests.mjs` och sedan `npm run db:test`.
 3. `npm run db:sql` för att uppdatera `setup.sql`.
 4. API-funktion i `src/api/`, hook i `src/hooks/` och skärm i `src/app/`.
-5. Texter i alla tre språkfilerna. TypeScript varnar om någon nyckel saknas.
+5. Texter i alla språkfiler: lägg först till nyckeln i `src/i18n/en.ts` (engelska är källan), sedan i övriga språk. TypeScript varnar om någon nyckel saknas.

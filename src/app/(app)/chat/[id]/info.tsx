@@ -12,7 +12,7 @@ import {
 } from '@/api/conversations';
 import { conversationTitle } from '@/components/chat/ChatListItem';
 import { MemberRow } from '@/components/members/MemberRow';
-import { OrnamentDivider } from '@/components/ottoman/OrnamentDivider';
+import { CommunitySettingsSection } from '@/components/community/CommunitySettingsSection';
 import { AppText } from '@/components/ui/AppText';
 import { Avatar } from '@/components/ui/Avatar';
 import { RoleBadge } from '@/components/ui/Badge';
@@ -27,13 +27,13 @@ import { confirmAction } from '@/lib/dialogs';
 import { errorKey } from '@/lib/errors';
 import { patchInboxItem } from '@/lib/messageCache';
 import { queryKeys } from '@/lib/queryClient';
-import { useMe } from '@/providers/AuthProvider';
+import { useAuth, useMe } from '@/providers/AuthProvider';
 import { useI18n } from '@/providers/I18nProvider';
 import { useToast } from '@/providers/ToastProvider';
 import { spacing } from '@/theme';
 import type { ConversationMember, MemberCard } from '@/types/models';
 import { MUTE_FOREVER_ISO, MUTE_OPTIONS } from '@/utils/constants';
-import { formatDate, formatTime } from '@/utils/format';
+import { formatDate, formatMemberCount, formatTime } from '@/utils/format';
 import { isFuture } from '@/utils/dates';
 import { afterSheetClose } from '@/lib/ui';
 
@@ -42,6 +42,7 @@ export default function ConversationInfoScreen() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { userId } = useMe();
+  const { isStaff } = useAuth();
   const { t, locale } = useI18n();
   const toast = useToast();
   const conversation = useConversation(id);
@@ -183,7 +184,7 @@ export default function ConversationInfoScreen() {
         </AppText>
         {isGroup ? (
           <AppText variant="label" tone="muted">
-            {t('chat.members', { count: info.member_count })}
+            {formatMemberCount(info.member_count, locale, t)}
           </AppText>
         ) : info.other_username ? (
           <AppText variant="label" tone="muted">
@@ -195,7 +196,6 @@ export default function ConversationInfoScreen() {
             {info.description}
           </AppText>
         ) : null}
-        <OrnamentDivider style={styles.divider} />
       </View>
 
       <Section>
@@ -212,8 +212,10 @@ export default function ConversationInfoScreen() {
         />
       </Section>
 
+      {isGroup && isStaff ? <CommunitySettingsSection conversationId={id} /> : null}
+
       {isGroup ? (
-        <Section title={t('group.membersTitle', { count: info.member_count })}>
+        <Section title={t('group.membersTitle', { count: new Intl.NumberFormat(locale).format(info.member_count) })}>
           {amAdmin ? (
             <ListRow icon="person-add-outline" title={t('group.addMembers')} onPress={() => router.push(`/add-members/${id}`)} />
           ) : null}

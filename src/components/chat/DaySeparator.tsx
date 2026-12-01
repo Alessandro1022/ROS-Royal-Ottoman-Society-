@@ -13,34 +13,28 @@ export const DaySeparator = memo(function DaySeparator({ date }: { date: string 
 
   return (
     <View style={styles.wrapper} accessibilityRole="header">
-      <View style={[styles.line, { backgroundColor: colors.goldSoft }]} />
-      <View style={[styles.pill, { backgroundColor: colors.surface, borderColor: colors.gold }]}>
-        <AppText variant="overline" tone="gold">
+      <View style={[styles.pill, { backgroundColor: colors.surface }]}>
+        <AppText variant="captionStrong" tone="muted">
           {formatDayHeader(date, locale, t)}
         </AppText>
       </View>
-      <View style={[styles.line, { backgroundColor: colors.goldSoft }]} />
     </View>
   );
 });
 
 const styles = StyleSheet.create({
   wrapper: {
-    flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
-    paddingHorizontal: spacing.xxl,
     marginVertical: spacing.md,
   },
-  line: {
-    flex: 1,
-    height: 1,
-    opacity: 0.7,
-  },
   pill: {
-    borderWidth: 1,
-    borderRadius: 999,
+    borderRadius: 8,
     paddingHorizontal: spacing.md,
-    paddingVertical: 3,
+    paddingVertical: 5,
+    shadowColor: '#000',
+    shadowOpacity: 0.06,
+    shadowRadius: 1.5,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 1,
   },
 });

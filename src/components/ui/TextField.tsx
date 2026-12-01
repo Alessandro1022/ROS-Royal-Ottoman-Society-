@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { forwardRef, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View, type TextInputInstance, type TextInputProps } from 'react-native';
 
+import { useI18n } from '@/providers/I18nProvider';
 import { useTheme } from '@/providers/ThemeProvider';
 import { fontAssets, radius, spacing } from '@/theme';
 
@@ -22,10 +23,11 @@ export const TextField = forwardRef<TextInputInstance, TextFieldProps>(function 
   ref,
 ) {
   const { colors } = useTheme();
+  const { t } = useI18n();
   const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(true);
 
-  const borderColor = error ? colors.danger : focused ? colors.gold : colors.border;
+  const borderColor = error ? colors.danger : focused ? colors.primary : 'transparent';
   const isSecure = secureToggle ? hidden : secureTextEntry;
 
   return (
@@ -47,7 +49,7 @@ export const TextField = forwardRef<TextInputInstance, TextFieldProps>(function 
           ref={ref}
           value={value}
           placeholderTextColor={colors.placeholder}
-          selectionColor={colors.gold}
+          selectionColor={colors.primary}
           cursorColor={colors.primary}
           multiline={multiline}
           maxLength={maxLength}
@@ -69,7 +71,7 @@ export const TextField = forwardRef<TextInputInstance, TextFieldProps>(function 
             onPress={() => setHidden((h) => !h)}
             hitSlop={10}
             accessibilityRole="button"
-            accessibilityLabel={hidden ? 'Visa lösenord' : 'Dölj lösenord'}
+            accessibilityLabel={hidden ? t('a11y.showPassword') : t('a11y.hidePassword')}
           >
             <Ionicons name={hidden ? 'eye-outline' : 'eye-off-outline'} size={20} color={colors.textSubtle} />
           </Pressable>

@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
@@ -44,12 +45,21 @@ export default function NewChatScreen() {
         header={
           <View>
             <View style={styles.groupRow}>
-              <ListRow icon="people-outline" title={t('chats.newGroup')} onPress={() => router.replace('/new-group')} divider={false} />
+              <ListRow
+                left={
+                  <View style={[styles.groupIcon, { backgroundColor: colors.primary }]}>
+                    <Ionicons name="people" size={22} color={colors.onPrimary} />
+                  </View>
+                }
+                title={t('chats.newGroup')}
+                onPress={() => router.replace('/new-group')}
+                divider={false}
+              />
             </View>
-            <AppText variant="overline" tone="gold" style={styles.overline}>
+            <AppText variant="overline" tone="subtle" style={styles.overline}>
               {t('chats.chooseMember')}
             </AppText>
-            {opening ? <ActivityIndicator color={colors.gold} /> : null}
+            {opening ? <ActivityIndicator color={colors.primary} /> : null}
           </View>
         }
       />
@@ -63,6 +73,13 @@ const styles = StyleSheet.create({
   },
   groupRow: {
     marginTop: spacing.sm,
+  },
+  groupIcon: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   overline: {
     marginHorizontal: spacing.lg,

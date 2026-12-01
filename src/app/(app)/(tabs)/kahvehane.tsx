@@ -1,10 +1,11 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 
 import { PostCard } from '@/components/feed/PostCard';
-import { OrnamentDivider } from '@/components/ottoman/OrnamentDivider';
 import { AppText } from '@/components/ui/AppText';
+import { Avatar } from '@/components/ui/Avatar';
 import { Sheet, SheetAction } from '@/components/ui/Sheet';
 import { EmptyState, ErrorView, LoadingView } from '@/components/ui/States';
 import { useFeed, usePostActions } from '@/hooks/useFeed';
@@ -19,7 +20,7 @@ import { afterSheetClose } from '@/lib/ui';
 export default function KahvehaneScreen() {
   const router = useRouter();
   const { userId } = useMe();
-  const { isStaff } = useAuth();
+  const { isStaff, profile } = useAuth();
   const { t } = useI18n();
   const { colors } = useTheme();
   const feed = useFeed();
@@ -73,12 +74,21 @@ export default function KahvehaneScreen() {
         )}
         ItemSeparatorComponent={() => <View style={styles.separator} />}
         ListHeaderComponent={
-          <View style={styles.header}>
-            <AppText variant="heading" tone="primary" align="center">
-              {t('feed.subtitle')}
-            </AppText>
-            <OrnamentDivider style={styles.divider} />
-          </View>
+          // Skrivruta överst, som i moderna flöden: tryck för att skriva ett inlägg.
+          <Pressable
+            onPress={() => router.push('/compose-post')}
+            accessibilityRole="button"
+            accessibilityLabel={t('feed.compose')}
+            style={({ pressed }) => [styles.composer, { opacity: pressed ? 0.7 : 1 }]}
+          >
+            <Avatar path={profile?.avatar_path} name={profile?.display_name} id={profile?.id} size={40} />
+            <View style={[styles.composerPill, { backgroundColor: colors.input }]}>
+              <AppText variant="body" tone="subtle" numberOfLines={1}>
+                {t('feed.placeholder')}
+              </AppText>
+            </View>
+            <Ionicons name="image-outline" size={24} color={colors.primary} />
+          </Pressable>
         }
         ListEmptyComponent={
           <EmptyState
@@ -89,12 +99,12 @@ export default function KahvehaneScreen() {
             onAction={() => router.push('/compose-post')}
           />
         }
-        ListFooterComponent={feed.isFetchingNextPage ? <ActivityIndicator color={colors.gold} style={styles.loader} /> : undefined}
+        ListFooterComponent={feed.isFetchingNextPage ? <ActivityIndicator color={colors.primary} style={styles.loader} /> : undefined}
         onEndReached={() => {
           if (feed.hasNextPage && !feed.isFetchingNextPage) void feed.fetchNextPage();
         }}
         onEndReachedThreshold={0.6}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.gold} colors={[colors.primary]} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} colors={[colors.primary]} />}
         contentContainerStyle={styles.content}
       />
 
@@ -131,13 +141,20 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xxl,
     flexGrow: 1,
   },
-  header: {
+  composer: {
+    flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: spacing.lg,
-    gap: spacing.sm,
+    gap: spacing.md,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.xs,
+    paddingBottom: spacing.lg,
   },
-  divider: {
-    width: 180,
+  composerPill: {
+    flex: 1,
+    height: 40,
+    borderRadius: 20,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.lg,
   },
   separator: {
     height: spacing.md,

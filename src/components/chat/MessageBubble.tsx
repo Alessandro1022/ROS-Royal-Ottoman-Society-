@@ -106,7 +106,7 @@ export const MessageBubble = memo(function MessageBubble({
           onLongPress={() => !message.status && onLongPress(message)}
           onPress={() => (failed ? onRetry(message) : undefined)}
           delayLongPress={280}
-          accessibilityHint="Håll inne för fler val"
+          accessibilityHint={t('a11y.moreOptions')}
           style={[
             styles.bubble,
             isImage && styles.bubbleImage,
@@ -114,7 +114,6 @@ export const MessageBubble = memo(function MessageBubble({
             {
               backgroundColor: bg,
               maxWidth: bubbleMax,
-              borderColor: isMine ? 'transparent' : colors.border,
               opacity: message.status === 'sending' ? 0.85 : 1,
             },
           ]}
@@ -131,7 +130,7 @@ export const MessageBubble = memo(function MessageBubble({
                 conversationId={message.conversation_id}
                 messageId={message.reply_to_id}
                 nameOf={nameOf}
-                accent={isMine ? colors.goldSoft : colors.gold}
+                accent={isMine ? colors.turquoise : colors.primary}
                 textColor={isMine ? colors.bubbleMineMeta : colors.textMuted}
                 background={isMine ? 'rgba(0,0,0,0.12)' : colors.surfaceAlt}
               />
@@ -205,12 +204,17 @@ const styles = StyleSheet.create({
     marginRight: spacing.sm,
   },
   bubble: {
-    borderRadius: 18,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 16,
     paddingHorizontal: 12,
     paddingTop: 7,
     paddingBottom: 6,
     minWidth: 76,
+    // Liten skugga som i WhatsApp, så bubblorna lyfter från bakgrunden.
+    shadowColor: '#000',
+    shadowOpacity: 0.07,
+    shadowRadius: 1.5,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 1,
   },
   bubbleImage: {
     padding: 4,
@@ -237,8 +241,9 @@ const styles = StyleSheet.create({
     paddingTop: 6,
   },
   deleted: {
-    fontFamily: fontAssets.displayItalic,
-    fontSize: 16,
+    fontFamily: fontAssets.body,
+    fontStyle: 'italic',
+    fontSize: 15,
     lineHeight: 21,
   },
   footer: {

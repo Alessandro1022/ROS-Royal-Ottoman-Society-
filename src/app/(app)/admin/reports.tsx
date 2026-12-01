@@ -82,7 +82,7 @@ export default function ReportsScreen() {
   return (
     <Screen
       scroll
-      refreshControl={<RefreshControl refreshing={reports.isRefetching} onRefresh={() => void reports.refetch()} tintColor={colors.gold} />}
+      refreshControl={<RefreshControl refreshing={reports.isRefetching} onRefresh={() => void reports.refetch()} tintColor={colors.primary} />}
     >
       <SegmentedControl
         value={tab}
@@ -96,7 +96,7 @@ export default function ReportsScreen() {
       {reports.isPending ? (
         <LoadingView />
       ) : (reports.data ?? []).length === 0 ? (
-        <EmptyState title={t('admin.noReports')} />
+        <EmptyState title={t('admin.noReports')} icon="shield-checkmark-outline" />
       ) : (
         (reports.data ?? []).map((report) => (
           <Card key={report.id} style={styles.card} accent={report.status === 'open'}>
@@ -115,7 +115,7 @@ export default function ReportsScreen() {
             ) : null}
 
             {report.snapshot ? (
-              <View style={[styles.snapshot, { backgroundColor: colors.surfaceAlt, borderLeftColor: colors.gold }]}>
+              <View style={[styles.snapshot, { backgroundColor: colors.surfaceAlt, borderLeftColor: colors.primary }]}>
                 <AppText variant="overline" tone="gold">
                   {t('admin.content')}
                 </AppText>

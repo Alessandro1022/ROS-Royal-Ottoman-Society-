@@ -65,6 +65,7 @@ export default function AppLayout() {
       <Stack.Screen name="chat/[id]/info" options={{ title: t('conversation.info') }} />
       <Stack.Screen name="new-chat" options={{ title: t('chats.newChat'), presentation: 'modal' }} />
       <Stack.Screen name="new-group" options={{ title: t('group.newTitle'), presentation: 'modal' }} />
+      <Stack.Screen name="new-community-group" options={{ title: t('community.newGroup'), presentation: 'modal' }} />
       <Stack.Screen name="add-members/[id]" options={{ title: t('group.addMembers'), presentation: 'modal' }} />
       <Stack.Screen name="edit-group/[id]" options={{ title: t('group.edit'), presentation: 'modal' }} />
       <Stack.Screen name="member/[id]" options={{ title: '' }} />

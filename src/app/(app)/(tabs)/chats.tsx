@@ -1,14 +1,17 @@
 import { useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 
 import { updateMembershipFlags, leaveConversation } from '@/api/conversations';
 import { ChatListItem, conversationTitle } from '@/components/chat/ChatListItem';
 import { AppText } from '@/components/ui/AppText';
+import { Fab } from '@/components/ui/Fab';
+import { FilterChips } from '@/components/ui/FilterChips';
 import { OfflineBanner } from '@/components/ui/OfflineBanner';
 import { Sheet, SheetAction } from '@/components/ui/Sheet';
 import { EmptyState, ErrorView, LoadingView } from '@/components/ui/States';
-import { TextField } from '@/components/ui/TextField';
+import { SearchBar } from '@/components/ui/SearchBar';
 import { useInbox } from '@/hooks/useInbox';
 import { confirmAction } from '@/lib/dialogs';
 import { errorKey } from '@/lib/errors';
@@ -31,18 +34,22 @@ export default function ChatsScreen() {
   const inbox = useInbox();
   const [query, setQuery] = useState('');
   const [showArchived, setShowArchived] = useState(false);
+  const [filter, setFilter] = useState<'all' | 'unread' | 'groups'>('all');
   const [selected, setSelected] = useState<InboxItem | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
   const deletedLabel = t('common.deletedAccount');
   const list = useMemo(() => {
-    const source = showArchived ? inbox.archived : inbox.active;
+    const all = showArchived ? inbox.archived : inbox.active;
+    const source =
+      filter === 'unread' ? all.filter((item) => item.unread_count > 0) : filter === 'groups' ? all.filter((item) => item.kind === 'group') : all;
     const term = query.trim().toLowerCase();
     if (!term) return source;
     return source.filter((item) =>
       `${conversationTitle(item, deletedLabel)} ${item.other_username ?? ''}`.toLowerCase().includes(term),
     );
-  }, [deletedLabel, inbox.active, inbox.archived, query, showArchived]);
+  }, [deletedLabel, filter, inbox.active, inbox.archived, query, showArchived]);
+  const unreadChats = useMemo(() => inbox.active.filter((item) => item.unread_count > 0).length, [inbox.active]);
 
   const open = useCallback((item: InboxItem) => router.push(`/chat/${item.conversation_id}`), [router]);
 
@@ -88,22 +95,27 @@ export default function ChatsScreen() {
         renderItem={({ item }) => <ChatListItem item={item} myId={userId} onPress={open} onLongPress={setSelected} />}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.gold} colors={[colors.primary]} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} colors={[colors.primary]} />}
         ListHeaderComponent={
           <View style={styles.header}>
-            {(inbox.data?.length ?? 0) > 6 ? (
-              <TextField
-                value={query}
-                onChangeText={setQuery}
-                placeholder={t('chats.searchPlaceholder')}
-                icon="search"
-                autoCorrect={false}
-                clearButtonMode="while-editing"
-              />
-            ) : null}
-            {inbox.archived.length > 0 ? (
-              <Pressable onPress={() => setShowArchived((v) => !v)} style={styles.archivedToggle} accessibilityRole="button">
-                <AppText variant="label" tone="primary">
+            <SearchBar value={query} onChangeText={setQuery} placeholder={t('chats.searchPlaceholder')} />
+            <FilterChips
+              value={filter}
+              onChange={setFilter}
+              chips={[
+                { value: 'all', label: t('chats.filterAll') },
+                { value: 'unread', label: t('chats.filterUnread'), count: unreadChats },
+                { value: 'groups', label: t('chats.filterGroups') },
+              ]}
+            />
+            {inbox.archived.length > 0 || showArchived ? (
+              <Pressable
+                onPress={() => setShowArchived((v) => !v)}
+                style={({ pressed }) => [styles.archivedRow, { opacity: pressed ? 0.6 : 1 }]}
+                accessibilityRole="button"
+              >
+                <Ionicons name={showArchived ? 'arrow-back' : 'archive-outline'} size={20} color={colors.textMuted} />
+                <AppText variant="bodyStrong" style={styles.archivedLabel}>
                   {showArchived ? t('chats.hideArchived') : t('chats.showArchived', { count: inbox.archived.length })}
                 </AppText>
               </Pressable>
@@ -112,15 +124,17 @@ export default function ChatsScreen() {
         }
         ListEmptyComponent={
           <EmptyState
-            tulip
+            icon="chatbubbles-outline"
             title={t('chats.emptyTitle')}
             body={t('chats.emptyBody')}
             actionLabel={t('chats.newChat')}
             onAction={() => router.push('/new-chat')}
           />
         }
-        contentContainerStyle={list.length === 0 ? styles.emptyContent : undefined}
+        contentContainerStyle={list.length === 0 ? styles.emptyContent : styles.listContent}
       />
+
+      <Fab icon="add" label={t('chats.newChat')} onPress={() => router.push('/new-chat')} />
 
       <Sheet visible={!!selected} onClose={() => setSelected(null)} title={selected ? conversationTitle(selected, deletedLabel) : undefined}>
         {selected ? (
@@ -169,14 +183,24 @@ const styles = StyleSheet.create({
   },
   header: {
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
-    gap: spacing.xs,
+    paddingTop: spacing.xs,
+    paddingBottom: spacing.sm,
+    gap: spacing.md,
   },
-  archivedToggle: {
+  archivedRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.lg,
     paddingVertical: spacing.sm,
-    alignSelf: 'flex-start',
+    paddingLeft: spacing.md,
+  },
+  archivedLabel: {
+    flex: 1,
   },
   emptyContent: {
     flexGrow: 1,
+  },
+  listContent: {
+    paddingBottom: 96,
   },
 });

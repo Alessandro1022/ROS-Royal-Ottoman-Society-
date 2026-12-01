@@ -40,8 +40,8 @@ export const ReactionChips = memo(function ReactionChips({ reactions, myId, onTo
           style={[
             styles.chip,
             {
-              backgroundColor: mine ? colors.goldSoft : colors.surfaceRaised,
-              borderColor: mine ? colors.gold : colors.border,
+              backgroundColor: mine ? colors.primarySoft : colors.surfaceRaised,
+              borderColor: mine ? colors.primary : colors.border,
             },
           ]}
         >

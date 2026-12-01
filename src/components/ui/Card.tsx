@@ -21,7 +21,7 @@ export function Card({ children, style, padded = true, accent = false }: CardPro
         padded && styles.padded,
         {
           backgroundColor: colors.surface,
-          borderColor: accent ? colors.gold : colors.border,
+          borderColor: accent ? colors.primary : colors.border,
         },
         style,
       ]}
@@ -34,7 +34,7 @@ export function Card({ children, style, padded = true, accent = false }: CardPro
 const styles = StyleSheet.create({
   card: {
     borderRadius: radius.lg,
-    borderWidth: StyleSheet.hairlineWidth * 2,
+    borderWidth: StyleSheet.hairlineWidth,
     overflow: 'hidden',
   },
   padded: {

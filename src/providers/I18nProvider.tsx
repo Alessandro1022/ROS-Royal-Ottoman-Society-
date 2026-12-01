@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Platform } from 'react-native';
 
 import { DEFAULT_LANGUAGE, isLanguage, isRTL, localeFor, translate, type Language, type Translate } from '@/i18n';
 import { preferences } from '@/lib/preferences';
@@ -27,6 +28,11 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       mounted = false;
     };
   }, []);
+
+  // Webbläsaren behöver veta språket för uppläsning, avstavning och teckensnitt.
+  useEffect(() => {
+    if (Platform.OS === 'web' && typeof document !== 'undefined') document.documentElement.lang = language;
+  }, [language]);
 
   const setLanguage = useCallback((next: Language) => {
     setLanguageState(next);

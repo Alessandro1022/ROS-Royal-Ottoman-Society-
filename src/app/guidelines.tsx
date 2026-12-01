@@ -32,7 +32,7 @@ export default function GuidelinesScreen() {
       <Card accent>
         {RULES.map((key, index) => (
           <View key={key} style={styles.rule}>
-            <View style={[styles.number, { borderColor: colors.gold }]}>
+            <View style={[styles.number, { borderColor: colors.border }]}>
               <AppText variant="captionStrong" tone="gold">
                 {index + 1}
               </AppText>

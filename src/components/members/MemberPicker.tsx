@@ -2,7 +2,7 @@ import { useCallback, useState, type ReactElement } from 'react';
 import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
 
 import { EmptyState } from '@/components/ui/States';
-import { TextField } from '@/components/ui/TextField';
+import { SearchBar } from '@/components/ui/SearchBar';
 import { useMemberSearch } from '@/hooks/useMemberSearch';
 import { useI18n } from '@/providers/I18nProvider';
 import { useTheme } from '@/providers/ThemeProvider';
@@ -51,28 +51,19 @@ export function MemberPicker({ selectedIds, excludeIds, multiple = false, onSele
       ListHeaderComponent={
         <View>
           <View style={styles.search}>
-            <TextField
-              value={query}
-              onChangeText={setQuery}
-              placeholder={t('members.searchPlaceholder')}
-              icon="search"
-              autoCapitalize="none"
-              autoCorrect={false}
-              returnKeyType="search"
-              clearButtonMode="while-editing"
-            />
+            <SearchBar value={query} onChangeText={setQuery} placeholder={t('members.searchPlaceholder')} />
           </View>
           {header}
         </View>
       }
       ListEmptyComponent={
         search.isPending ? (
-          <ActivityIndicator color={colors.gold} style={styles.loader} />
+          <ActivityIndicator color={colors.primary} style={styles.loader} />
         ) : (
-          <EmptyState title={t('members.empty')} />
+          <EmptyState title={t('members.empty')} icon="people-outline" />
         )
       }
-      ListFooterComponent={search.isFetchingNextPage ? <ActivityIndicator color={colors.gold} style={styles.loader} /> : undefined}
+      ListFooterComponent={search.isFetchingNextPage ? <ActivityIndicator color={colors.primary} style={styles.loader} /> : undefined}
     />
   );
 }
@@ -80,7 +71,8 @@ export function MemberPicker({ selectedIds, excludeIds, multiple = false, onSele
 const styles = StyleSheet.create({
   search: {
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
+    paddingTop: spacing.xs,
+    paddingBottom: spacing.sm,
   },
   loader: {
     marginVertical: spacing.xl,

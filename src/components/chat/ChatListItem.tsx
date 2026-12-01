@@ -8,7 +8,7 @@ import { CountBadge } from '@/components/ui/Badge';
 import { contextMenuProps } from '@/lib/web';
 import { useI18n } from '@/providers/I18nProvider';
 import { useTheme } from '@/providers/ThemeProvider';
-import { spacing } from '@/theme';
+import { fontAssets, spacing } from '@/theme';
 import type { InboxItem } from '@/types/models';
 import { formatListTimestamp } from '@/utils/format';
 import { inboxPreview } from '@/utils/messages';
@@ -42,7 +42,7 @@ export const ChatListItem = memo(function ChatListItem({ item, myId, onPress, on
       onLongPress={() => onLongPress(item)}
       delayLongPress={350}
       accessibilityRole="button"
-      accessibilityLabel={`${title}. ${unread ? `${item.unread_count} olästa.` : ''}`}
+      accessibilityLabel={unread ? `${title}, ${t('a11y.unread', { count: item.unread_count })}` : title}
       style={({ pressed }) => [styles.row, { backgroundColor: pressed ? colors.surfaceAlt : 'transparent' }]}
     >
       <Avatar
@@ -51,14 +51,13 @@ export const ChatListItem = memo(function ChatListItem({ item, myId, onPress, on
         id={item.kind === 'group' ? item.conversation_id : item.other_user_id}
         group={item.kind === 'group'}
         size={54}
-        ring={item.kind === 'group'}
       />
       <View style={[styles.body, { borderBottomColor: colors.border }]}>
         <View style={styles.topLine}>
           <AppText variant="subheading" numberOfLines={1} style={styles.title}>
             {title}
           </AppText>
-          <AppText variant="caption" color={unread ? colors.gold : colors.textSubtle}>
+          <AppText variant="caption" color={unread ? colors.primary : colors.textSubtle} style={unread ? styles.timeUnread : undefined}>
             {formatListTimestamp(timestamp, locale, t)}
           </AppText>
         </View>
@@ -103,6 +102,11 @@ const styles = StyleSheet.create({
   },
   title: {
     flex: 1,
+    fontSize: 17,
+    lineHeight: 22,
+  },
+  timeUnread: {
+    fontFamily: fontAssets.bodySemiBold,
   },
   bottomLine: {
     flexDirection: 'row',
@@ -111,9 +115,11 @@ const styles = StyleSheet.create({
   },
   preview: {
     flex: 1,
+    fontSize: 15,
+    lineHeight: 20,
   },
   previewUnread: {
-    fontWeight: '500',
+    fontFamily: fontAssets.bodyMedium,
   },
   indicators: {
     flexDirection: 'row',

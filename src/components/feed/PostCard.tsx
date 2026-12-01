@@ -116,9 +116,14 @@ export const PostCard = memo(function PostCard({ post, onPress, onLike, onMore, 
 const styles = StyleSheet.create({
   card: {
     borderRadius: radius.lg,
-    borderWidth: StyleSheet.hairlineWidth * 2,
+    borderWidth: StyleSheet.hairlineWidth,
     paddingTop: spacing.md,
     marginHorizontal: spacing.lg,
+    shadowColor: '#000',
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 1,
     overflow: 'hidden',
   },
   header: {

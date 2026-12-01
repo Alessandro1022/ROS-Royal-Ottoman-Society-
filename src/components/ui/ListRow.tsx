@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Switch, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Switch, View } from 'react-native';
 
 import { haptics } from '@/lib/haptics';
 import { useTheme } from '@/providers/ThemeProvider';
@@ -62,11 +62,11 @@ export function ListRow({
       accessibilityState={hasSwitch ? { checked: switchValue, disabled } : { disabled }}
       style={({ pressed }) => [
         styles.row,
-        { backgroundColor: pressed ? colors.surfaceAlt : 'transparent', opacity: disabled ? 0.5 : 1 },
+        { backgroundColor: pressed ? colors.border : 'transparent', opacity: disabled ? 0.5 : 1 },
       ]}
     >
       {left ?? (icon ? (
-        <View style={[styles.iconBox, { backgroundColor: destructive ? 'transparent' : colors.surfaceAlt }]}>
+        <View style={[styles.iconBox, { backgroundColor: destructive ? 'transparent' : colors.surface }]}>
           <Ionicons name={icon} size={19} color={tint} />
         </View>
       ) : null)}
@@ -98,6 +98,8 @@ export function ListRow({
             trackColor={{ true: colors.primary, false: colors.border }}
             thumbColor={colors.surfaceRaised}
             ios_backgroundColor={colors.border}
+            // react-native-web har annars en turkos knopp när reglaget är på.
+            {...(Platform.OS === 'web' ? ({ activeThumbColor: colors.surfaceRaised } as object) : null)}
           />
         ) : null}
         {showChevron ? <Ionicons name="chevron-forward" size={18} color={colors.textSubtle} /> : null}

@@ -9,7 +9,7 @@ export const SystemMessage = memo(function SystemMessage({ text }: { text: strin
   const { colors } = useTheme();
   return (
     <View style={styles.wrapper}>
-      <View style={[styles.pill, { backgroundColor: colors.surface, borderColor: colors.goldSoft }]}>
+      <View style={[styles.pill, { backgroundColor: colors.goldSoft }]}>
         <AppText variant="caption" tone="muted" align="center">
           {text}
         </AppText>
@@ -25,8 +25,7 @@ const styles = StyleSheet.create({
     marginVertical: spacing.sm,
   },
   pill: {
-    borderRadius: 12,
-    borderWidth: 1,
+    borderRadius: 8,
     paddingHorizontal: spacing.md,
     paddingVertical: 5,
   },

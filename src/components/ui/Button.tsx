@@ -39,10 +39,10 @@ export function Button({
   const inactive = disabled || loading;
 
   const palette: Record<Variant, { bg: string; pressed: string; fg: string; border: string }> = {
-    primary: { bg: colors.primary, pressed: colors.primaryPressed, fg: colors.onPrimary, border: colors.gold },
-    secondary: { bg: 'transparent', pressed: colors.surfaceAlt, fg: colors.text, border: colors.borderStrong },
+    primary: { bg: colors.primary, pressed: colors.primaryPressed, fg: colors.onPrimary, border: 'transparent' },
+    secondary: { bg: colors.surfaceAlt, pressed: colors.border, fg: colors.text, border: 'transparent' },
     ghost: { bg: 'transparent', pressed: colors.surfaceAlt, fg: colors.primary, border: 'transparent' },
-    danger: { bg: 'transparent', pressed: colors.surfaceAlt, fg: colors.danger, border: colors.danger },
+    danger: { bg: colors.primarySoft, pressed: colors.surfaceAlt, fg: colors.danger, border: 'transparent' },
   };
   const p = palette[variant];
 
@@ -84,13 +84,13 @@ export function Button({
 
 const styles = StyleSheet.create({
   base: {
-    borderRadius: radius.md,
-    borderWidth: 1,
+    borderRadius: radius.pill,
+    borderWidth: 0,
     alignItems: 'center',
     justifyContent: 'center',
   },
   medium: {
-    minHeight: 50,
+    minHeight: 52,
     paddingHorizontal: spacing.xl,
   },
   small: {

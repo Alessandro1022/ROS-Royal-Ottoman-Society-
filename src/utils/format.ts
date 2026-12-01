@@ -28,6 +28,12 @@ export function formatDate(iso: string, locale: string, withYear = true): string
   }).format(toDate(iso));
 }
 
+/** "1 member" / "1,764 members" – med språkets tusentalsavgränsare. */
+export function formatMemberCount(count: number, locale: string, t: Translate): string {
+  if (count === 1) return t('chat.memberOne');
+  return t('chat.members', { count: new Intl.NumberFormat(locale).format(count) });
+}
+
 /** Tid i chattlistan: klockslag idag, "Igår", veckodag eller datum. */
 export function formatListTimestamp(iso: string, locale: string, t: Translate): string {
   const date = toDate(iso);

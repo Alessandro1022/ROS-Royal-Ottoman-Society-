@@ -155,7 +155,7 @@ export default function PostScreen() {
           onChangeText={setText}
           placeholder={t('feed.commentPlaceholder')}
           placeholderTextColor={colors.placeholder}
-          selectionColor={colors.gold}
+          selectionColor={colors.primary}
           multiline
           maxLength={LIMITS.comment}
           onKeyPress={enterToSubmit(() => void send())}
@@ -167,7 +167,7 @@ export default function PostScreen() {
           disabled={!text.trim() || sending}
           accessibilityRole="button"
           accessibilityLabel={t('chat.send')}
-          style={[styles.send, { backgroundColor: text.trim() ? colors.primary : colors.surfaceAlt, borderColor: text.trim() ? colors.gold : colors.border }]}
+          style={[styles.send, { backgroundColor: text.trim() ? colors.primary : colors.surfaceAlt, borderColor: 'transparent' }]}
         >
           <Ionicons name="send" size={17} color={text.trim() ? colors.onPrimary : colors.textSubtle} />
         </Pressable>

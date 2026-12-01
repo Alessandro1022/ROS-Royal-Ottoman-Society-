@@ -18,23 +18,24 @@ export default function TabsLayout() {
   return (
     <Tabs
       screenOptions={{
-        headerStyle: { backgroundColor: colors.surface, borderBottomColor: colors.gold, borderBottomWidth: StyleSheet.hairlineWidth * 2 },
+        // Moderna stora rubriker utan kantlinjer, som i WhatsApp och iOS.
+        headerStyle: { backgroundColor: colors.background },
         headerShadowVisible: false,
         headerTitleAlign: 'left',
-        headerTitleStyle: { fontFamily: fontAssets.displayBold, fontSize: 28, color: colors.text },
+        headerTitleStyle: { fontFamily: fontAssets.bodyBold, fontSize: 30, letterSpacing: -0.6, color: colors.text },
         headerTintColor: colors.primary,
         sceneStyle: { backgroundColor: colors.background },
         tabBarStyle: {
           backgroundColor: colors.tabBar,
-          borderTopColor: colors.gold,
-          borderTopWidth: StyleSheet.hairlineWidth * 2,
+          borderTopColor: colors.border,
+          borderTopWidth: StyleSheet.hairlineWidth,
           // Webbläsaren saknar säkra marginaler, så etiketterna behöver egen luft.
           ...(Platform.OS === 'web' ? { height: 64, paddingTop: 4, paddingBottom: 6 } : null),
         },
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textSubtle,
-        tabBarLabelStyle: { fontFamily: fontAssets.bodyMedium, fontSize: 11 },
-        tabBarBadgeStyle: { backgroundColor: colors.gold, color: colors.onGold, fontFamily: fontAssets.bodySemiBold, fontSize: 11 },
+        tabBarLabelStyle: { fontFamily: fontAssets.bodySemiBold, fontSize: 11 },
+        tabBarBadgeStyle: { backgroundColor: colors.primary, color: colors.onPrimary, fontFamily: fontAssets.bodySemiBold, fontSize: 11 },
       }}
     >
       <Tabs.Screen
@@ -43,9 +44,13 @@ export default function TabsLayout() {
           title: t('tabs.chats'),
           tabBarBadge: unread > 0 ? (unread > 99 ? '99+' : unread) : undefined,
           tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'chatbubbles' : 'chatbubbles-outline'} size={size} color={String(color)} />,
-          headerRight: () => (
-            <IconButton name="create-outline" label={t('chats.newChat')} onPress={() => router.push('/new-chat')} style={styles.headerButton} />
-          ),
+        }}
+      />
+      <Tabs.Screen
+        name="community"
+        options={{
+          title: t('tabs.community'),
+          tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'globe' : 'globe-outline'} size={size} color={String(color)} />,
         }}
       />
       <Tabs.Screen
@@ -54,7 +59,7 @@ export default function TabsLayout() {
           title: t('tabs.feed'),
           tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'cafe' : 'cafe-outline'} size={size} color={String(color)} />,
           headerRight: () => (
-            <IconButton name="add-circle-outline" label={t('feed.compose')} onPress={() => router.push('/compose-post')} style={styles.headerButton} />
+            <IconButton name="create-outline" label={t('feed.compose')} onPress={() => router.push('/compose-post')} style={styles.headerButton} />
           ),
         }}
       />

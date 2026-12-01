@@ -73,6 +73,7 @@ export function systemMessageText(
     members_added: 'system.members_added',
     member_removed: 'system.member_removed',
     member_left: 'system.member_left',
+    member_joined: 'system.member_joined',
     title_changed: 'system.title_changed',
     avatar_changed: 'system.avatar_changed',
   };
@@ -86,7 +87,11 @@ export function inboxPreview(item: InboxItem, myId: string | undefined, t: Trans
   if (!item.last_message_at) return t('chats.noMessages');
   if (item.cleared_at && toTime(item.last_message_at) <= toTime(item.cleared_at)) return '';
   if (item.last_message_kind === 'deleted') return t('chats.deletedMessage');
-  if (item.last_message_kind === 'system') return t('system.unknown');
+  if (item.last_message_kind === 'system') {
+    // Systemrader saknar förhandsvisning; den första raden i en ny grupp är "skapad".
+    const justCreated = Math.abs(toTime(item.last_message_at) - toTime(item.created_at)) < 10_000;
+    return justCreated ? t('group.created') : t('system.unknown');
+  }
 
   const text =
     item.last_message_kind === 'image'

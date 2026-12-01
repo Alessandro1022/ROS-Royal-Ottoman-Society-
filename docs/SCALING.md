@@ -23,6 +23,14 @@ Varje skickat meddelande ger:
 
 En grupp med 100 aktiva medlemmar som skickar 500 meddelanden per dag ger i värsta fall cirka 100 × 500 × 30 = 1,5 miljoner händelser per månad. Därför har stora grupper ingen inkorgshändelse per medlem.
 
+## Tusentals medlemmar i communityn
+
+- **Samtidiga anslutningar styr kostnaden.** Varje öppen app är en realtidsanslutning. Brukar 5–10 % av medlemmarna ha appen öppen samtidigt räcker gratisnivåns 200 till ungefär 2 000 medlemmar. Därefter behövs Pro (500 samtidiga, sedan 10 $ per ytterligare 1 000).
+- **Kanalen:** ett inlägg i 📣 Announcements ger ett anrop till push-funktionen, som skickar notiserna i omgångar om 100. 3 000 medlemmar blir 30 anrop till Expo Push – inga problem.
+- **Stora grupper:** grupper över 256 medlemmar får ingen inkorgshändelse per medlem. Listan uppdateras i stället när appen kommer till förgrunden och varje minut.
+- **Gränser:** privata grupper 1 024 medlemmar, offentliga community-grupper 5 000. Kanaler med automatiskt medlemskap rymmer alla. Spamspärren (20 meddelanden per 10 sekunder och person) gäller överallt.
+- **Struktur:** en kanal för nyheter och en grupp per land håller samtalen lagom stora, precis som i WhatsApp-communityn.
+
 ## Inbyggda optimeringar
 
 - Index på alla sökvägar: meddelanden per samtal och tid, medlemskap per användare, trigram-index för medlemssök.

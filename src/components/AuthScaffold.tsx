@@ -42,7 +42,7 @@ export function AuthScaffold({ title, subtitle, children, footer }: AuthScaffold
             ) : null}
             <OrnamentDivider style={styles.divider} />
           </View>
-          <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.gold }]}>{children}</View>
+          <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>{children}</View>
           {footer ? <View style={styles.footer}>{footer}</View> : null}
         </ScrollView>
       </KeyboardAvoidingView>
